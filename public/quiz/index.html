@@ -25,7 +25,7 @@ button, input { font: inherit; color: inherit; }
 #app { max-width: 720px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 90px); }
 
 .tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: rgba(15,18,22,.96); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 5; backdrop-filter: blur(8px); }
-.tab { flex: 1; background: none; border: 0; padding: 12px 4px; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+.tab { flex: 1; background: none; border: 0; padding: 12px 4px; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .02em; white-space: nowrap; }
 .tab.active { color: var(--accent); }
 
 .hero { margin: 6px 0 18px; }
@@ -790,8 +790,9 @@ function render() {
 }
 
 document.addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT') return;
+  if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();
+  if (k === 'enter' && e.target.tagName === 'BUTTON') return;
   const idx = ['1','2','3','4'].indexOf(k) > -1 ? Number(k) - 1 : ['a','b','c','d'].indexOf(k);
   if (state.tab === 'drill' && state.quiz && !state.quiz.paused && !state.quiz.done) {
     if (idx > -1) pick(idx);
