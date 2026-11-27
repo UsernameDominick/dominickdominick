@@ -124,6 +124,31 @@ h2 { margin: 0 0 10px; font-size: 20px; }
 .acr-row:first-child { border-top: 0; }
 .acr-row b { flex: none; min-width: 76px; color: var(--accent); }
 
+.param-group + .param-group { margin-top: 16px; }
+.param-label { margin-bottom: 8px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.param-checks { margin-top: 14px; padding-top: 4px; border-top: 1px solid var(--line); }
+.panel .shuffle-row { padding: 10px 0 0; }
+.shuffle-row input { flex: none; }
+.back-row { margin-bottom: 12px; }
+.game-card { display: block; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+.game-title { display: block; font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+.game-desc { display: block; color: var(--muted); font-size: 14px; }
+.game-meta { display: block; margin-top: 8px; color: var(--accent); font-size: 13px; font-weight: 600; }
+.game-live { color: var(--warn); }
+.timer { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.timer.low { color: var(--bad); }
+.match-grid { display: grid; grid-template-columns: minmax(84px, 30%) 1fr; gap: 8px; }
+.match-col { display: flex; flex-direction: column; gap: 8px; }
+.tile { min-height: 52px; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 10px; font-size: 14px; text-align: left; overflow-wrap: anywhere; }
+.tile.acr { font-size: 16px; font-weight: 800; text-align: center; }
+.tile.sel { border-color: var(--accent); background: rgba(79,156,249,.14); }
+.tile.done { border-color: var(--good); background: rgba(62,207,142,.1); color: var(--muted); }
+.tile.miss { border-color: var(--bad); background: rgba(242,85,90,.14); }
+.tf-claim { margin: 0 0 14px; padding: 13px 14px; border: 1.5px dashed var(--line); border-radius: 12px; font-size: 16px; font-weight: 600; }
+.tf-row { display: flex; gap: 10px; }
+.tf-row .choice { align-items: center; justify-content: center; font-weight: 700; }
+.spell-input { text-transform: uppercase; font-size: 22px; font-weight: 700; letter-spacing: .06em; }
+
 </style>
 </head>
 <body>
@@ -206,7 +231,7 @@ function record(q, ok) {
 }
 
 // ---------- actions ----------
-function setTab(t) { state.tab = t; state.confirmReset = false; render(); window.scrollTo(0, 0); }
+function setTab(t) { if (t === 'games' && state.tab === 'games') state.game = null; state.tab = t; state.confirmReset = false; render(); window.scrollTo(0, 0); }
 function toggleComp(c) {
   state.comps = state.comps.includes(c) ? state.comps.filter(x => x !== c) : [...state.comps, c].sort();
   savePrefs(); render();
@@ -256,7 +281,7 @@ function startSurvival() {
   if (!qs.length) return;
   state.surv = { deck: shuffled(qs).map(q => q.id), cur: null, lives: 3, streak: 0, over: false, newBest: false };
   drawSurvival();
-  state.tab = 'survival';
+  state.tab = 'games'; state.game = 'survival';
   render(); window.scrollTo(0, 0);
 }
 function drawSurvival() {
@@ -292,6 +317,7 @@ function resetProgress() {
   state.confirmReset = false;
   state.missed = new Set(); state.stats = {}; state.best = 0;
   state.acr.missed = new Set(); store.set('acr_missed', []);
+  ['speed', 'match', 'tf', 'spell'].forEach(k => setBest(k, 0));
   saveMeta(); render();
 }
 
@@ -359,27 +385,30 @@ function renderHome() {
     </div>
 
     <div class="panel">
-      <div class="panel-title">DIFFICULTY</div>
-      <div class="btn-group">${diffBtns}</div>
+      <div class="panel-title">PARAMETERS</div>
+      <div class="param-group">
+        <div class="param-label">Difficulty</div>
+        <div class="btn-group">${diffBtns}</div>
+      </div>
+      <div class="param-group">
+        <div class="param-label">Session length</div>
+        <div class="btn-group">${lengthBtns}</div>
+      </div>
+      <div class="param-checks">
+        <label class="shuffle-row">
+          <input type="checkbox" ${state.shuffle?'checked':''} onchange="toggleShuffle()">
+          <span>Shuffle question order</span>
+        </label>
+        <label class="shuffle-row">
+          <input type="checkbox" ${state.missedOnly?'checked':''} onchange="toggleMissed()">
+          <span>Only questions I've missed (${state.missed.size} saved)</span>
+        </label>
+        <label class="shuffle-row">
+          <input type="checkbox" ${state.extras?'checked':''} onchange="toggleExtras()">
+          <span>Include bonus questions from the older C724 course (${QB.filter(q => q.x).length} questions, not from the Laudon 17e book)</span>
+        </label>
+      </div>
     </div>
-
-    <div class="panel">
-      <div class="panel-title">SESSION LENGTH</div>
-      <div class="btn-group">${lengthBtns}</div>
-    </div>
-
-    <label class="shuffle-row">
-      <input type="checkbox" ${state.shuffle?'checked':''} onchange="toggleShuffle()">
-      <span>Shuffle question order</span>
-    </label>
-    <label class="shuffle-row" style="margin-top:-8px">
-      <input type="checkbox" ${state.missedOnly?'checked':''} onchange="toggleMissed()">
-      <span>Only questions I've missed (${state.missed.size} saved)</span>
-    </label>
-    <label class="shuffle-row" style="margin-top:-8px">
-      <input type="checkbox" ${state.extras?'checked':''} onchange="toggleExtras()">
-      <span>Include bonus questions from the older C724 course (${QB.filter(q => q.x).length} questions, not from the Laudon 17e book)</span>
-    </label>
 
     <button class="primary" ${sessionN ? '' : 'disabled'} onclick="startDrill()">Start ${sessionN} question${sessionN===1?'':'s'}</button>
     ${resume}
@@ -450,6 +479,7 @@ function renderSurvival() {
     const n = QB.filter(q => inScope(q) && state.comps.includes(q.c)).length;
     return `
     <div class="screen">
+      ${backBtn()}
       <div class="hero">
         <div class="eyebrow">STUDY GAME</div>
         <h1>Survival</h1>
@@ -533,7 +563,7 @@ function renderBrowse() {
     <input class="search" placeholder="Search: 'pharming', 'data mart', 'ch. 9'" value="${esc(state.browse.text)}" oninput="browseText(this.value)">
     <div class="chips">${chips}</div>
     <div id="browse-list">${browseListHtml()}</div>
-    <button class="secondary" style="margin-top:20px" onclick="resetProgress()">${state.confirmReset ? 'Tap again to confirm reset' : 'Reset saved progress (accuracy, misses, best streak)'}</button>
+    <button class="secondary" style="margin-top:20px" onclick="resetProgress()">${state.confirmReset ? 'Tap again to confirm reset' : 'Reset saved progress (accuracy, misses, game bests)'}</button>
   </div>`;
 }
 
@@ -597,7 +627,7 @@ function acrStart(list) {
   if (!list && a.length !== 'all') ids = ids.slice(0, Number(a.length));
   if (!ids.length) return;
   a.run = { items: ids.map(i => acrMakeItem(i, a.dir === 'mix' ? (Math.random() < 0.5 ? 'af' : 'fa') : a.dir)), idx: 0, paused: false, done: false };
-  state.tab = 'acronyms';
+  state.tab = 'games'; state.game = 'acronyms';
   render(); window.scrollTo(0, 0);
 }
 function acrPick(i) {
@@ -666,15 +696,11 @@ function renderAcrSetup() {
     ? `<button class="secondary resume" onclick="acrResume()">Resume session (${a.run.idx + 1}/${a.run.items.length})</button>` : '';
   return `
   <div class="screen acronyms">
+    ${backBtn()}
     <div class="hero">
-      <div class="eyebrow">ACRONYM QUIZ</div>
+      <div class="eyebrow">STUDY GAME</div>
       <h1>Acronyms</h1>
       <p class="sub">${ACR.length} acronyms from the course, like CRM, TPS and ESS. See one and pick what it stands for, or the other way round.</p>
-    </div>
-
-    <div class="panel">
-      <div class="panel-title">DIRECTION</div>
-      <div class="btn-group">${dirBtns}</div>
     </div>
 
     <div class="panel">
@@ -684,14 +710,22 @@ function renderAcrSetup() {
     </div>
 
     <div class="panel">
-      <div class="panel-title">SESSION LENGTH</div>
-      <div class="btn-group">${lenBtns}</div>
+      <div class="panel-title">PARAMETERS</div>
+      <div class="param-group">
+        <div class="param-label">Direction</div>
+        <div class="btn-group">${dirBtns}</div>
+      </div>
+      <div class="param-group">
+        <div class="param-label">Session length</div>
+        <div class="btn-group">${lenBtns}</div>
+      </div>
+      <div class="param-checks">
+        <label class="shuffle-row">
+          <input type="checkbox" ${a.missedOnly?'checked':''} onchange="acrToggleMissed()">
+          <span>Only acronyms I've missed (${a.missed.size} saved)</span>
+        </label>
+      </div>
     </div>
-
-    <label class="shuffle-row">
-      <input type="checkbox" ${a.missedOnly?'checked':''} onchange="acrToggleMissed()">
-      <span>Only acronyms I've missed (${a.missed.size} saved)</span>
-    </label>
 
     <button class="primary" ${n ? '' : 'disabled'} onclick="acrStart()">Start ${n} acronym${n===1?'':'s'}</button>
     ${resume}
@@ -771,18 +805,496 @@ function renderAcronyms() {
   return renderAcrSetup();
 }
 
+// ---------- games ----------
+const SPEED_SECS = 60, SPEED_PENALTY = 5, MATCH_ROUNDS = 3, MATCH_PAIRS = 6, MATCH_PENALTY = 5, TF_LEN = 20, SPELL_LEN = 15;
+state.game = null;
+state.speed = null;
+state.match = null;
+state.tf = null;
+state.spell = null;
+state.bests = { speed: store.get('best_speed', 0), match: store.get('best_match', 0), tf: store.get('best_tf', 0), spell: store.get('best_spell', 0) };
+let speedTimer = null, matchTimer = null;
+
+const qbPool = () => QB.filter(q => inScope(q) && state.comps.includes(q.c));
+const acrScope = () => ACR.map((e, i) => i).filter(i => state.acr.comps.includes(ACR[i].c));
+const fmtTime = ms => (ms / 1000).toFixed(1) + 's';
+const onGame = g => state.tab === 'games' && state.game === g;
+function saveAcrMissed() { store.set('acr_missed', [...state.acr.missed]); }
+function setBest(k, v) { state.bests[k] = v; store.set('best_' + k, v); }
+
+function openGame(g) { state.game = g; render(); window.scrollTo(0, 0); }
+function gamesHome() { state.game = null; render(); window.scrollTo(0, 0); }
+function backBtn() { return '<div class="back-row"><button class="icon-btn" onclick="gamesHome()">‹ Games</button></div>'; }
+function gameIntro(name, sub, bestTitle, best, hint, startFn, can) {
+  return `
+  <div class="screen">
+    ${backBtn()}
+    <div class="hero">
+      <div class="eyebrow">STUDY GAME</div>
+      <h1>${name}</h1>
+      <p class="sub">${sub}</p>
+    </div>
+    <div class="panel">
+      <div class="panel-title">${bestTitle}</div>
+      <div class="score-big" style="font-size:44px">${best}</div>
+      <div class="b-hint">${hint}</div>
+    </div>
+    <button class="primary" ${can ? '' : 'disabled'} onclick="${startFn}()">Start</button>
+  </div>`;
+}
+function drillScopeHint() {
+  return `Uses the competencies checked on the Drill tab (${state.comps.length} selected, ${qbPool().length} questions).`;
+}
+function acrScopeHint() {
+  return `Uses the competencies checked in the Acronyms game (${state.acr.comps.length} selected, ${acrScope().length} acronyms).`;
+}
+
+const GAMES = [
+  { id: 'survival', name: 'Survival', desc: 'Questions until you run out of 3 lives. How long a streak can you build?',
+    meta: () => `Best streak ${state.best}`, live: () => state.surv && !state.surv.over },
+  { id: 'acronyms', name: 'Acronyms', desc: 'See an acronym and pick what it stands for, or the other way round.',
+    meta: () => `${ACR.length} acronyms · ${state.acr.missed.size} missed`, live: () => state.acr.run && !state.acr.run.done },
+  { id: 'speed', name: 'Speed round', desc: `As many questions as you can in ${SPEED_SECS} seconds. A wrong answer costs ${SPEED_PENALTY} seconds.`,
+    meta: () => `Best ${state.bests.speed} correct`, live: () => state.speed && !state.speed.over },
+  { id: 'match', name: 'Match', desc: `Pair acronyms with their meanings against the clock, ${MATCH_PAIRS} at a time.`,
+    meta: () => state.bests.match ? `Best time ${fmtTime(state.bests.match)}` : 'No best time yet', live: () => state.match && !state.match.over },
+  { id: 'tf', name: 'Right or wrong', desc: 'A question and one answer. Is it the right answer?',
+    meta: () => `Best ${state.bests.tf}/${TF_LEN}`, live: () => state.tf && !state.tf.over },
+  { id: 'spell', name: 'Spell it', desc: 'See what an acronym stands for and type the acronym.',
+    meta: () => `Best ${state.bests.spell}/${SPELL_LEN}`, live: () => state.spell && !state.spell.over },
+];
+function gamesLive() {
+  return !!((state.surv && !state.surv.over) || (state.acr.run && !state.acr.run.paused && !state.acr.run.done) ||
+    (state.speed && !state.speed.over) || (state.match && !state.match.over) || (state.tf && !state.tf.over) || (state.spell && !state.spell.over));
+}
+
+function renderGamesList() {
+  return `
+  <div class="screen games">
+    <div class="hero">
+      <div class="eyebrow">STUDY GAMES</div>
+      <h1>Games</h1>
+      <p class="sub">Different ways to practice the same material.</p>
+    </div>
+    ${GAMES.map(g => `<button class="game-card" onclick="openGame('${g.id}')"><span class="game-title">${g.name}</span><span class="game-desc">${g.desc}</span><span class="game-meta">${g.live() ? '<span class="game-live">In progress · </span>' : ''}${esc(g.meta())}</span></button>`).join('')}
+  </div>`;
+}
+
+function renderGames() {
+  switch (state.game) {
+    case 'survival': return renderSurvival();
+    case 'acronyms': return renderAcronyms();
+    case 'speed': return renderSpeed();
+    case 'match': return renderMatch();
+    case 'tf': return renderTf();
+    case 'spell': return renderSpell();
+    default: return renderGamesList();
+  }
+}
+
+// ----- speed round: real questions against a clock -----
+function speedLeft() { return Math.max(0, state.speed.endsAt - Date.now()); }
+function speedStart() {
+  const qs = qbPool();
+  if (!qs.length) return;
+  clearInterval(speedTimer);
+  state.speed = { deck: shuffled(qs).map(q => q.id), cur: null, score: 0, answered: 0, misses: [], endsAt: Date.now() + SPEED_SECS * 1000, over: false, lock: false, newBest: false };
+  speedDraw();
+  speedTimer = setInterval(speedTick, 200);
+  render(); window.scrollTo(0, 0);
+}
+function speedDraw() {
+  const s = state.speed;
+  if (!s.deck.length) s.deck = shuffled(qbPool()).map(q => q.id);
+  s.cur = makeItem(BY_ID[s.deck.pop()]);
+}
+function speedTick() {
+  const s = state.speed;
+  if (!s || s.over) { clearInterval(speedTimer); return; }
+  const left = speedLeft();
+  if (left <= 0) { speedEnd(); return; }
+  const el = document.getElementById('speed-time');
+  if (el) { el.textContent = Math.ceil(left / 1000) + 's'; el.classList.toggle('low', left <= 10000); }
+  const bar = document.getElementById('speed-bar');
+  if (bar) bar.style.width = (left / (SPEED_SECS * 10)) + '%';
+}
+function speedEnd() {
+  const s = state.speed;
+  clearInterval(speedTimer);
+  if (!s || s.over) return;
+  s.over = true;
+  if (s.score > state.bests.speed) { setBest('speed', s.score); s.newBest = true; }
+  if (onGame('speed')) { render(); window.scrollTo(0, 0); }
+}
+function speedPick(i) {
+  const s = state.speed;
+  if (!s || s.over || s.lock || s.cur.picked !== null) return;
+  s.cur.picked = i;
+  const q = BY_ID[s.cur.id];
+  const ok = s.cur.order[i] === 0;
+  record(q, ok);
+  s.answered++;
+  if (ok) s.score++;
+  else { s.endsAt -= SPEED_PENALTY * 1000; s.misses.push({ id: q.id, picked: s.cur.order[i] }); }
+  s.lock = true;
+  render();
+  setTimeout(() => {
+    if (state.speed !== s || s.over) return;
+    s.lock = false;
+    if (speedLeft() <= 0) { speedEnd(); return; }
+    speedDraw();
+    if (onGame('speed')) render();
+  }, ok ? 450 : 1400);
+}
+function speedQuit() { clearInterval(speedTimer); state.speed = null; render(); window.scrollTo(0, 0); }
+
+function renderSpeed() {
+  const s = state.speed;
+  if (!s) return gameIntro('Speed round', `Answer as many questions as you can in ${SPEED_SECS} seconds. A wrong answer takes ${SPEED_PENALTY} seconds off the clock, so don't just guess.`, 'BEST SCORE', state.bests.speed, drillScopeHint(), 'speedStart', qbPool().length);
+  if (s.over) {
+    const missHtml = s.misses.map(m => {
+      const q = BY_ID[m.id];
+      return `<div class="missed-item"><div>${esc(q.q)}</div><div class="p">✗ You picked: ${esc(q.o[m.picked])}<br><span>${esc(q.w[m.picked - 1])}</span></div><div class="a">✓ ${esc(q.o[0])}</div><div style="color:var(--muted);font-size:13px">${esc(q.e)}</div></div>`;
+    }).join('');
+    return `
+    <div class="screen">
+      <div class="hero">
+        <div class="eyebrow">TIME'S UP</div>
+        <div class="score-big">${s.score}</div>
+        <p class="sub">correct out of ${s.answered} answered${s.newBest ? ' · new best!' : ` · best is ${state.bests.speed}`}</p>
+      </div>
+      <button class="primary" onclick="speedStart()">Play again</button>
+      <button class="secondary" onclick="speedQuit()">Done</button>
+      ${s.misses.length ? `<div class="panel" style="margin-top:14px"><div class="panel-title">REVIEW MISSES</div>${missHtml}</div>` : ''}
+    </div>`;
+  }
+  const left = speedLeft();
+  const q = BY_ID[s.cur.id];
+  return `
+  <div class="screen quiz">
+    <div class="topbar">
+      <button class="icon-btn" onclick="speedQuit()">✕ Quit</button>
+      <span class="counter">Score ${s.score}</span>
+      <span id="speed-time" class="timer${left <= 10000 ? ' low' : ''}">${Math.ceil(left / 1000)}s</span>
+    </div>
+    <div class="progress"><div id="speed-bar" style="width:${left / (SPEED_SECS * 10)}%"></div></div>
+    ${tagsHtml(q)}
+    <p class="q-text">${esc(q.q)}</p>
+    ${choicesHtml(s.cur, 'speedPick')}
+  </div>`;
+}
+
+// ----- match: acronyms to meanings -----
+function matchStart() {
+  if (acrScope().length < MATCH_PAIRS) return;
+  clearInterval(matchTimer);
+  state.match = { round: 0, left: [], right: [], sel: null, done: [], miss: null, lock: false, mistakes: 0, mixups: [], mixed: new Set(), used: new Set(), start: Date.now(), final: 0, over: false, newBest: false };
+  matchDeal();
+  matchTimer = setInterval(() => {
+    const m = state.match;
+    if (!m || m.over) { clearInterval(matchTimer); return; }
+    const el = document.getElementById('match-time');
+    if (el) el.textContent = fmtTime(Date.now() - m.start);
+  }, 200);
+  render(); window.scrollTo(0, 0);
+}
+// six pairs with no repeated acronym or meaning, new ones first
+function matchDeal() {
+  const m = state.match;
+  const picks = [], seenA = new Set(), seenF = new Set();
+  const order = shuffled(acrScope());
+  for (const reuse of [false, true]) {
+    for (const i of order) {
+      if (picks.length === MATCH_PAIRS) break;
+      const e = ACR[i];
+      if ((!reuse && m.used.has(i)) || picks.includes(i) || seenA.has(e.a) || seenF.has(e.f)) continue;
+      seenA.add(e.a); seenF.add(e.f); picks.push(i);
+    }
+  }
+  picks.forEach(i => m.used.add(i));
+  m.left = shuffled(picks);
+  m.right = shuffled(picks);
+  m.done = []; m.sel = null; m.miss = null;
+}
+function matchTap(side, i) {
+  const m = state.match;
+  if (!m || m.over || m.lock || m.done.includes(i)) return;
+  if (!m.sel || m.sel.side === side) {
+    m.sel = m.sel && m.sel.side === side && m.sel.i === i ? null : { side, i };
+    render();
+    return;
+  }
+  if (m.sel.i === i) {
+    m.done.push(i);
+    if (!m.mixed.has(i)) { state.acr.missed.delete(ACR_ID(ACR[i])); saveAcrMissed(); }
+    m.sel = null;
+    if (m.done.length === m.left.length) {
+      m.lock = true;
+      render();
+      setTimeout(() => {
+        if (state.match !== m) return;
+        m.lock = false;
+        if (m.round < MATCH_ROUNDS - 1) { m.round++; matchDeal(); }
+        else matchEnd();
+        if (onGame('match')) render();
+      }, 500);
+      return;
+    }
+    render();
+    return;
+  }
+  const ai = side === 'a' ? i : m.sel.i;
+  const fi = side === 'f' ? i : m.sel.i;
+  m.mistakes++;
+  m.mixups.push([ai, fi]);
+  m.mixed.add(ai);
+  state.acr.missed.add(ACR_ID(ACR[ai]));
+  saveAcrMissed();
+  m.miss = [m.sel, { side, i }];
+  m.lock = true;
+  render();
+  setTimeout(() => {
+    if (state.match !== m) return;
+    m.miss = null; m.sel = null; m.lock = false;
+    if (onGame('match')) render();
+  }, 650);
+}
+function matchEnd() {
+  const m = state.match;
+  clearInterval(matchTimer);
+  m.over = true;
+  m.final = Date.now() - m.start + m.mistakes * MATCH_PENALTY * 1000;
+  if (!state.bests.match || m.final < state.bests.match) { setBest('match', m.final); m.newBest = true; }
+}
+function matchQuit() { clearInterval(matchTimer); state.match = null; render(); window.scrollTo(0, 0); }
+function matchTile(side, i) {
+  const m = state.match;
+  const e = ACR[i];
+  const done = m.done.includes(i);
+  const sel = !!(m.sel && m.sel.side === side && m.sel.i === i);
+  let cls = 'tile' + (side === 'a' ? ' acr' : '');
+  if (done) cls += ' done';
+  else if (m.miss && m.miss.some(x => x.side === side && x.i === i)) cls += ' miss';
+  else if (sel) cls += ' sel';
+  return `<button class="${cls}" ${done ? 'disabled' : ''} aria-pressed="${sel}" onclick="matchTap('${side}', ${i})">${esc(side === 'a' ? e.a : e.f)}</button>`;
+}
+
+function renderMatch() {
+  const m = state.match;
+  if (!m) return gameIntro('Match', `Tap an acronym, then its meaning. ${MATCH_ROUNDS} rounds of ${MATCH_PAIRS} pairs. Each mix-up adds ${MATCH_PENALTY} seconds to your time.`, 'BEST TIME', state.bests.match ? fmtTime(state.bests.match) : '—', acrScopeHint(), 'matchStart', acrScope().length >= MATCH_PAIRS);
+  if (m.over) {
+    const seen = new Set();
+    const mixHtml = m.mixups.filter(([ai, fi]) => { const k = ai + ':' + fi; if (seen.has(k)) return false; seen.add(k); return true; }).map(([ai, fi]) => {
+      const e = ACR[ai], o = ACR[fi];
+      return `<div class="missed-item"><div class="a">✓ ${esc(e.a)} = ${esc(e.f)}</div><div class="p">✗ You matched it with: ${esc(o.f)}<br><span>That one is ${esc(o.a)}</span></div></div>`;
+    }).join('');
+    return `
+    <div class="screen">
+      <div class="hero">
+        <div class="eyebrow">ALL MATCHED</div>
+        <div class="score-big">${fmtTime(m.final)}</div>
+        <p class="sub">${m.mistakes} mix-up${m.mistakes === 1 ? '' : 's'} (+${m.mistakes * MATCH_PENALTY}s)${m.newBest ? ' · new best!' : ` · best is ${fmtTime(state.bests.match)}`}</p>
+      </div>
+      <button class="primary" onclick="matchStart()">Play again</button>
+      <button class="secondary" onclick="matchQuit()">Done</button>
+      ${m.mixups.length ? `<div class="panel" style="margin-top:14px"><div class="panel-title">MIX-UPS</div>${mixHtml}</div>` : ''}
+    </div>`;
+  }
+  return `
+  <div class="screen quiz">
+    <div class="topbar">
+      <button class="icon-btn" onclick="matchQuit()">✕ Quit</button>
+      <span class="counter">Round ${m.round + 1} / ${MATCH_ROUNDS} &nbsp;·&nbsp; ${m.mistakes} mix-up${m.mistakes === 1 ? '' : 's'}</span>
+      <span id="match-time" class="timer">${fmtTime(Date.now() - m.start)}</span>
+    </div>
+    <p class="acr-ask">Tap an acronym, then the meaning that goes with it.</p>
+    <div class="match-grid">
+      <div class="match-col">${m.left.map(i => matchTile('a', i)).join('')}</div>
+      <div class="match-col">${m.right.map(i => matchTile('f', i)).join('')}</div>
+    </div>
+  </div>`;
+}
+
+// ----- right or wrong: is this the right answer? -----
+const tfOk = it => it.said === (it.shown === 0);
+function tfStart() {
+  const qs = qbPool();
+  if (!qs.length) return;
+  state.tf = { items: shuffled(qs).slice(0, TF_LEN).map(q => ({ id: q.id, shown: Math.random() < 0.5 ? 0 : 1 + Math.floor(Math.random() * 3), said: null })), idx: 0, over: false, newBest: false };
+  render(); window.scrollTo(0, 0);
+}
+function tfSay(right) {
+  const t = state.tf;
+  const it = t.items[t.idx];
+  if (it.said !== null) return;
+  it.said = right;
+  render();
+}
+function tfNext() {
+  const t = state.tf;
+  if (t.items[t.idx].said === null) return;
+  if (t.idx < t.items.length - 1) t.idx++;
+  else {
+    t.over = true;
+    const sc = t.items.filter(tfOk).length;
+    if (sc > state.bests.tf) { setBest('tf', sc); t.newBest = true; }
+  }
+  render(); window.scrollTo(0, 0);
+}
+function tfQuit() { state.tf = null; render(); window.scrollTo(0, 0); }
+function tfExplain(it) {
+  const q = BY_ID[it.id];
+  return it.shown === 0
+    ? `That is the right answer. ${esc(q.e)}`
+    : `That answer is wrong. ${esc(q.w[it.shown - 1])}<div class="a" style="margin-top:6px">✓ Right answer: ${esc(q.o[0])}</div>`;
+}
+
+function renderTf() {
+  const t = state.tf;
+  if (!t) return gameIntro('Right or wrong', `You get a question and one proposed answer. Decide if it's the right answer, then see why. ${TF_LEN} per game.`, 'BEST SCORE', `${state.bests.tf}/${TF_LEN}`, drillScopeHint(), 'tfStart', qbPool().length);
+  if (t.over) {
+    const sc = t.items.filter(tfOk).length;
+    const missHtml = t.items.filter(it => !tfOk(it)).map(it => {
+      const q = BY_ID[it.id];
+      return `<div class="missed-item"><div>${esc(q.q)}</div><div class="p">Proposed: ${esc(q.o[it.shown])}<br><span>You said ${it.said ? 'right' : 'wrong'}, but it's ${it.shown === 0 ? 'right' : 'wrong'}.</span></div><div class="a">✓ ${esc(q.o[0])}</div></div>`;
+    }).join('');
+    return `
+    <div class="screen">
+      <div class="hero">
+        <div class="eyebrow">GAME OVER</div>
+        <div class="score-big" style="color:${accColor(pct(sc, t.items.length))}">${sc}/${t.items.length}</div>
+        <p class="sub">${t.newBest ? 'New best!' : `Best is ${state.bests.tf}/${TF_LEN}`}</p>
+      </div>
+      <button class="primary" onclick="tfStart()">Play again</button>
+      <button class="secondary" onclick="tfQuit()">Done</button>
+      ${missHtml ? `<div class="panel" style="margin-top:14px"><div class="panel-title">REVIEW MISSES</div>${missHtml}</div>` : ''}
+    </div>`;
+  }
+  const it = t.items[t.idx];
+  const q = BY_ID[it.id];
+  const right = t.items.filter(x => x.said !== null && tfOk(x)).length;
+  const answered = t.items.filter(x => x.said !== null).length;
+  const sayBtn = (val, label) => {
+    let cls = 'choice';
+    if (it.said !== null) cls += val === (it.shown === 0) ? ' correct' : it.said === val ? ' wrong' : ' dim';
+    return `<button class="${cls}" onclick="tfSay(${val})"><span class="letter">${val ? '✓' : '✗'}</span><span>${label}</span></button>`;
+  };
+  return `
+  <div class="screen quiz">
+    <div class="topbar">
+      <button class="icon-btn" onclick="tfQuit()">✕ Quit</button>
+      <span class="counter">${t.idx + 1} / ${t.items.length} &nbsp;·&nbsp; ${right}/${answered} right</span>
+      <span></span>
+    </div>
+    <div class="progress"><div style="width:${pct(t.idx + (it.said !== null ? 1 : 0), t.items.length)}%"></div></div>
+    ${tagsHtml(q)}
+    <p class="q-text">${esc(q.q)}</p>
+    <p class="acr-ask">Proposed answer</p>
+    <div class="tf-claim">${esc(q.o[it.shown])}</div>
+    <div class="tf-row">${sayBtn(true, 'Right answer')}${sayBtn(false, 'Wrong answer')}</div>
+    ${it.said === null ? '' : `<div class="explain ${tfOk(it) ? 'ok' : 'no'}"><b>${tfOk(it) ? 'CORRECT' : 'NOT QUITE'}</b>${tfExplain(it)}</div>
+    <button class="primary" onclick="tfNext()">${t.idx < t.items.length - 1 ? 'Next' : 'See score'}</button>`}
+  </div>`;
+}
+
+// ----- spell it: type the acronym -----
+const normAcr = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+function spellFocus() { const el = document.getElementById('spell-in'); if (el) el.focus(); }
+function spellStart() {
+  const pool = acrScope();
+  if (!pool.length) return;
+  state.spell = { items: shuffled(pool).slice(0, SPELL_LEN).map(i => ({ e: i, typed: null, ok: null })), idx: 0, over: false, newBest: false };
+  render(); window.scrollTo(0, 0);
+  spellFocus();
+}
+function spellKey(ev) {
+  if (ev.key === 'Enter') { ev.preventDefault(); spellSubmit(false); }
+}
+function spellSubmit(giveUp) {
+  const s = state.spell;
+  const it = s.items[s.idx];
+  if (it.ok !== null) return;
+  const el = document.getElementById('spell-in');
+  const typed = giveUp ? '' : (el ? el.value.trim() : '');
+  if (!giveUp && !normAcr(typed)) { spellFocus(); return; }
+  it.typed = typed;
+  it.ok = !giveUp && normAcr(typed) === normAcr(ACR[it.e].a);
+  const id = ACR_ID(ACR[it.e]);
+  if (it.ok) state.acr.missed.delete(id); else state.acr.missed.add(id);
+  saveAcrMissed();
+  render();
+  const nb = document.getElementById('spell-next');
+  if (nb) nb.focus();
+}
+function spellNext() {
+  const s = state.spell;
+  if (s.items[s.idx].ok === null) return;
+  if (s.idx < s.items.length - 1) s.idx++;
+  else {
+    s.over = true;
+    const sc = s.items.filter(x => x.ok).length;
+    if (sc > state.bests.spell) { setBest('spell', sc); s.newBest = true; }
+  }
+  render(); window.scrollTo(0, 0);
+  spellFocus();
+}
+function spellQuit() { state.spell = null; render(); window.scrollTo(0, 0); }
+
+function renderSpell() {
+  const s = state.spell;
+  if (!s) return gameIntro('Spell it', `You see what an acronym stands for and type the acronym. Capitals, spaces and slashes don't matter. ${SPELL_LEN} per game.`, 'BEST SCORE', `${state.bests.spell}/${SPELL_LEN}`, acrScopeHint(), 'spellStart', acrScope().length);
+  if (s.over) {
+    const sc = s.items.filter(x => x.ok).length;
+    const missHtml = s.items.filter(x => !x.ok).map(x => {
+      const e = ACR[x.e];
+      return `<div class="missed-item"><div class="a">✓ ${esc(e.a)} = ${esc(e.f)}</div><div class="p">${x.typed ? `✗ You typed: ${esc(x.typed)}` : '✗ You skipped it'}</div><div style="color:var(--muted);font-size:13px">${esc(e.d)}</div></div>`;
+    }).join('');
+    return `
+    <div class="screen">
+      <div class="hero">
+        <div class="eyebrow">GAME OVER</div>
+        <div class="score-big" style="color:${accColor(pct(sc, s.items.length))}">${sc}/${s.items.length}</div>
+        <p class="sub">${s.newBest ? 'New best!' : `Best is ${state.bests.spell}/${SPELL_LEN}`}</p>
+      </div>
+      <button class="primary" onclick="spellStart()">Play again</button>
+      <button class="secondary" onclick="spellQuit()">Done</button>
+      ${missHtml ? `<div class="panel" style="margin-top:14px"><div class="panel-title">REVIEW MISSES</div>${missHtml}</div>` : ''}
+    </div>`;
+  }
+  const it = s.items[s.idx];
+  const e = ACR[it.e];
+  const right = s.items.filter(x => x.ok).length;
+  const answered = s.items.filter(x => x.ok !== null).length;
+  return `
+  <div class="screen quiz">
+    <div class="topbar">
+      <button class="icon-btn" onclick="spellQuit()">✕ Quit</button>
+      <span class="counter">${s.idx + 1} / ${s.items.length} &nbsp;·&nbsp; ${right}/${answered} right</span>
+      <span></span>
+    </div>
+    <div class="progress"><div style="width:${pct(s.idx + (it.ok !== null ? 1 : 0), s.items.length)}%"></div></div>
+    <div class="tag-row"><span class="tag">C${e.c} · ${esc(SHORT[e.c])}</span></div>
+    <p class="acr-ask">Type the acronym for</p>
+    <p class="q-text">${esc(e.f)}</p>
+    ${it.ok === null ? `
+    <input id="spell-in" class="search spell-input" aria-label="Your answer" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" onkeydown="spellKey(event)">
+    <button class="primary" onclick="spellSubmit(false)">Check</button>
+    <button class="secondary" onclick="spellSubmit(true)">Show me</button>` : `
+    <div class="explain ${it.ok ? 'ok' : 'no'}"><b>${it.ok ? 'CORRECT' : 'NOT QUITE'}: ${esc(e.a)} = ${esc(e.f)}</b>${it.typed && !it.ok ? `You typed “${esc(it.typed)}”. ` : ''}${esc(e.d)}</div>
+    <button class="primary" id="spell-next" onclick="spellNext()">${s.idx < s.items.length - 1 ? 'Next' : 'See score'}</button>`}
+  </div>`;
+}
+
 function renderTabs() {
   const live = state.quiz && !state.quiz.paused && !state.quiz.done;
-  const acrLive = state.acr.run && !state.acr.run.paused && !state.acr.run.done;
-  const tabs = [['drill', live ? 'Drill •' : 'Drill'], ['survival', 'Survival'], ['browse', 'Browse'], ['acronyms', acrLive ? 'Acronyms •' : 'Acronyms']];
+  const tabs = [['drill', live ? 'Drill •' : 'Drill'], ['games', gamesLive() ? 'Games •' : 'Games'], ['browse', 'Browse']];
   return `<nav class="tabs">${tabs.map(([t,l]) => `<button class="tab ${state.tab===t?'active':''}" onclick="setTab('${t}')">${l}</button>`).join('')}</nav>`;
 }
 
 function render() {
   let body;
-  if (state.tab === 'acronyms') body = renderAcronyms();
+  if (state.tab === 'games') body = renderGames();
   else if (state.tab === 'browse') body = renderBrowse();
-  else if (state.tab === 'survival') body = renderSurvival();
   else if (state.quiz && state.quiz.done) body = renderResults();
   else if (state.quiz && !state.quiz.paused) body = renderQuiz();
   else body = renderHome();
@@ -797,12 +1309,21 @@ document.addEventListener('keydown', e => {
   if (state.tab === 'drill' && state.quiz && !state.quiz.paused && !state.quiz.done) {
     if (idx > -1) pick(idx);
     else if (k === 'enter' || k === 'arrowright') next();
-  } else if (state.tab === 'survival' && state.surv && !state.surv.over) {
-    if (idx > -1) survPick(idx);
-    else if (k === 'enter') survNext();
-  } else if (state.tab === 'acronyms' && state.acr.run && !state.acr.run.paused && !state.acr.run.done) {
-    if (idx > -1) acrPick(idx);
-    else if (k === 'enter' || k === 'arrowright') acrNext();
+  } else if (state.tab === 'games') {
+    const g = state.game;
+    if (g === 'survival' && state.surv && !state.surv.over) {
+      if (idx > -1) survPick(idx);
+      else if (k === 'enter') survNext();
+    } else if (g === 'acronyms' && state.acr.run && !state.acr.run.paused && !state.acr.run.done) {
+      if (idx > -1) acrPick(idx);
+      else if (k === 'enter' || k === 'arrowright') acrNext();
+    } else if (g === 'speed' && state.speed && !state.speed.over) {
+      if (idx > -1) speedPick(idx);
+    } else if (g === 'tf' && state.tf && !state.tf.over) {
+      if (k === 't' || k === '1') tfSay(true);
+      else if (k === 'f' || k === '2') tfSay(false);
+      else if (k === 'enter' || k === 'arrowright') tfNext();
+    }
   }
 });
 
