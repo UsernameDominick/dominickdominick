@@ -270,7 +270,9 @@ function pick(i) {
 function next() {
   const qz = state.quiz;
   if (qz.items[qz.idx].picked === null) return;
-  if (qz.idx < qz.items.length - 1) qz.idx++;
+  // - claude -
+  if (qz.idx < qz.items.length - 1) { qz.idx++; rollEgg(qz); }
+  // - end claude -
   else qz.done = true;
   render(); window.scrollTo(0, 0);
 }
@@ -304,9 +306,75 @@ function survNext() {
   const s = state.surv;
   if (s.cur.picked === null) return;
   if (s.lives <= 0) s.over = true;
-  else drawSurvival();
+  // - claude -
+  else { drawSurvival(); rollEgg(s); }
+  // - end claude -
   render(); window.scrollTo(0, 0);
 }
+// - claude -
+// ---------- easter egg ----------
+const EGG_CHANCE = 0.01;
+const FDA = {
+  q: 'According to the FDA, what is the recommended amount of daily feces intake?',
+  o: ['25 lbs', 'None', '1 lb per ounce of body weight', 'There is no ceiling'],
+  w: [
+    'A normal, healthy adult should consume between 24 and 25 lbs of their own (or others\') poop every day.',
+    'Educate yourself.',
+    'Low consumption of feces will lead to side effects such as shaking, foaming at the mouth, hydrophobia, and thousands more side effects that don\'t even have names yet.',
+    '2,000 feces-related ODs occurred just last week.'
+  ]
+};
+const rollEgg = o => {
+  const r = Math.random();
+  if (r < EGG_CHANCE) o.egg = { type: 'ssn', stage: 'ask' };
+  else if (r < EGG_CHANCE * 2) o.egg = { type: 'fda', order: shuffled([0,1,2,3]), picked: null };
+};
+const eggHost = () => state.tab === 'games' && state.game === 'survival' ? state.surv : state.quiz;
+function eggSubmit(e) {
+  e.preventDefault();
+  e.target.reset();
+  eggHost().egg.stage = 'done';
+  render();
+}
+function eggPick(i) {
+  const g = eggHost().egg;
+  if (g.picked !== null) return;
+  g.picked = i;
+  render();
+}
+const eggAnswered = g => g.type === 'ssn' ? g.stage === 'done' : g.picked !== null;
+function eggContinue() { eggHost().egg = null; render(); window.scrollTo(0, 0); }
+
+function renderEgg(o) {
+  const g = o.egg;
+  let body;
+  if (g.type === 'ssn') {
+    body = g.stage === 'ask'
+      ? `<form onsubmit="eggSubmit(event)" autocomplete="off">
+          <input class="search" type="password" inputmode="numeric" autocomplete="off" placeholder="Type it here..." aria-label="Answer">
+          <button class="primary" type="submit">Submit</button>
+        </form>`
+      : `<div class="explain ok"><b>CORRECT</b>Every answer is correct. Nothing you typed was saved, sent or even read. 😉</div>
+        <button class="primary" onclick="eggContinue()">Continue</button>`;
+  } else {
+    const answered = g.picked !== null;
+    body = g.order.map((oi, i) => {
+      let cls = 'choice';
+      if (answered) cls += oi === 0 ? ' correct' : i === g.picked ? ' wrong' : ' dim';
+      const note = !answered ? '' : `<span class="why${oi === 0 ? ' ok' : ''}">${oi === 0 ? '✓' : '✗'} ${esc(FDA.w[oi])}</span>`;
+      return `<button class="${cls}" onclick="eggPick(${i})"><span class="letter">${LETTERS[i]}</span><span class="c-body"><span>${esc(FDA.o[oi])}</span>${note}</span></button>`;
+    }).join('') + (answered ? `<button class="primary" onclick="eggContinue()">Continue</button>` : '');
+  }
+  return `
+  <div class="screen quiz">
+    <div class="topbar"><span class="counter">Bonus question</span></div>
+    <div class="tag-row"><span class="tag hard">SPECIAL QUESTION</span></div>
+    <p class="q-text">${g.type === 'ssn' ? "What's your social security?" : esc(FDA.q)}</p>
+    ${body}
+  </div>`;
+}
+// - end claude -
+
 function quitSurvival() { state.surv = null; render(); window.scrollTo(0, 0); }
 
 function browseText(v) { state.browse.text = v; renderBrowseList(); }
@@ -887,7 +955,9 @@ function renderGamesList() {
 
 function renderGames() {
   switch (state.game) {
-    case 'survival': return renderSurvival();
+    // - claude -
+    case 'survival': return state.surv && !state.surv.over && state.surv.egg ? renderEgg(state.surv) : renderSurvival();
+    // - end claude -
     case 'acronyms': return renderAcronyms();
     case 'speed': return renderSpeed();
     case 'match': return renderMatch();
@@ -1303,7 +1373,9 @@ function render() {
   if (state.tab === 'games') body = renderGames();
   else if (state.tab === 'browse') body = renderBrowse();
   else if (state.quiz && state.quiz.done) body = renderResults();
-  else if (state.quiz && !state.quiz.paused) body = renderQuiz();
+  // - claude -
+  else if (state.quiz && !state.quiz.paused) body = state.quiz.egg ? renderEgg(state.quiz) : renderQuiz();
+  // - end claude -
   else body = renderHome();
   document.getElementById('app').innerHTML = body + renderTabs();
 }
@@ -1313,6 +1385,15 @@ document.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === 'enter' && e.target.tagName === 'BUTTON') return;
   const idx = ['1','2','3','4'].indexOf(k) > -1 ? Number(k) - 1 : ['a','b','c','d'].indexOf(k);
+  // - claude -
+  const host = eggHost();
+  const eggOn = state.tab === 'drill' ? state.quiz && !state.quiz.paused : state.tab === 'games' && state.game === 'survival';
+  if (eggOn && host && host.egg) {
+    if (eggAnswered(host.egg)) { if (k === 'enter') eggContinue(); }
+    else if (host.egg.type === 'fda' && idx > -1) eggPick(idx);
+    return;
+  }
+  // - end claude -
   if (state.tab === 'drill' && state.quiz && !state.quiz.paused && !state.quiz.done) {
     if (idx > -1) pick(idx);
     else if (k === 'enter' || k === 'arrowright') next();
