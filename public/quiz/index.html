@@ -6,25 +6,34 @@
 <title>C724 Drill: Information Systems Management</title>
 <meta name="description" content="practice quiz for wgu c724, information systems management.">
 <style>
+/* - claude - */
+/* colors from the home page (public/styles.css). the red is a touch lighter than #e4473f so small red text stays readable */
 :root {
-  --bg: #0f1216;
-  --card: #181d23;
-  --card2: #1f252d;
-  --line: #2a313a;
-  --text: #e8ecf1;
-  --muted: #8b95a3;
-  --accent: #4f9cf9;
-  --accent-fill: #2563c9;
-  --good: #3ecf8e;
-  --bad: #f2555a;
-  --warn: #f5b84b;
+  --bg: #16181d;
+  --card: #1f1d20;
+  --card2: #2f2c2e;
+  --line: rgba(236, 238, 242, 0.22);
+  --text: #f4f1ea;
+  --muted: #9aa1ae;
+  --accent: #f9c53a;
+  --accent-fill: #f9c53a;
+  --accent-tint: rgba(249, 197, 58, 0.12);
+  --on-accent: #16181d;
+  --good: #6fc77b;
+  --good-tint: rgba(111, 199, 123, 0.1);
+  --bad: #e8524a;
+  --bad-tint: rgba(232, 82, 74, 0.12);
+  --warn: #f9c53a;
 }
+/* - end claude - */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
 button, input { font: inherit; color: inherit; }
 #app { max-width: 720px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 90px); }
 
-.tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: rgba(15,18,22,.96); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 5; backdrop-filter: blur(8px); }
+/* - claude - */
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: rgba(22, 24, 29, .96); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 5; backdrop-filter: blur(8px); }
+/* - end claude - */
 .tab { flex: 1; background: none; border: 0; padding: 12px 4px; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .02em; white-space: nowrap; }
 .tab.active { color: var(--accent); }
 
@@ -40,7 +49,9 @@ h2 { margin: 0 0 10px; font-size: 20px; }
 .comp-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); cursor: pointer; }
 .comp-row:first-of-type { border-top: 0; }
 .comp-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line); display: grid; place-items: center; flex: none; font-size: 14px; }
-.comp-check.on { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
+/* - claude - */
+.comp-check.on { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+/* - end claude - */
 .comp-name { flex: 1; font-size: 14px; }
 .comp-num { color: var(--muted); font-size: 12px; font-weight: 700; margin-right: 2px; }
 .comp-count { color: var(--muted); font-size: 13px; }
@@ -48,14 +59,18 @@ h2 { margin: 0 0 10px; font-size: 20px; }
 
 .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
 .opt-btn { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; font-size: 14px; }
-.opt-btn.active { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; font-weight: 600; }
+/* - claude - */
+.opt-btn.active { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); font-weight: 600; }
+/* - end claude - */
 .mini-links { display: flex; gap: 14px; margin-top: 10px; font-size: 13px; }
 .mini-links button { background: none; border: 0; color: var(--accent); padding: 0; }
 
 .shuffle-row { display: flex; align-items: center; gap: 10px; padding: 4px 2px 14px; color: var(--muted); font-size: 14px; }
 .shuffle-row input { width: 18px; height: 18px; accent-color: var(--accent); }
 
-.primary { width: 100%; background: var(--accent-fill); color: #fff; border: 0; border-radius: 12px; padding: 15px; font-size: 16px; font-weight: 700; }
+/* - claude - */
+.primary { width: 100%; background: var(--accent-fill); color: var(--on-accent); border: 0; border-radius: 12px; padding: 15px; font-size: 16px; font-weight: 700; }
+/* - end claude - */
 .primary:disabled { opacity: .4; }
 .secondary { width: 100%; background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 13px; font-size: 15px; font-weight: 600; margin-top: 10px; }
 .resume { border-color: var(--warn); color: var(--warn); }
@@ -69,15 +84,27 @@ h2 { margin: 0 0 10px; font-size: 20px; }
 
 .tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
 .tag { font-size: 12px; font-weight: 700; letter-spacing: .04em; padding: 3px 8px; border-radius: 99px; background: var(--card2); color: var(--muted); border: 1px solid var(--line); }
-.tag.hard { color: var(--warn); border-color: rgba(245,184,75,.4); }
+/* - claude - */
+.tag.hard { color: var(--warn); border-color: rgba(249, 197, 58, .4); }
+/* on question screens the tags stay on one line. if they don't fit, the row scrolls sideways and fades at the right edge (markTagRows adds .more) */
+.quiz .tag-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.quiz .tag-row::-webkit-scrollbar { display: none; }
+.quiz .tag { flex: none; white-space: nowrap; }
+.quiz .tag-row.more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+.quiz .tag-row.more::after { content: ''; flex: none; width: 18px; }
+/* - end claude - */
 .q-text { font-size: 18px; font-weight: 600; margin: 0 0 16px; }
 
 .choice { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 13px 14px; margin-bottom: 10px; font-size: 15px; }
 .choice .letter { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--muted); }
-.choice.correct { border-color: var(--good); background: rgba(62,207,142,.1); }
-.choice.correct .letter { background: var(--good); color: #0f1216; }
-.choice.wrong { border-color: var(--bad); background: rgba(242,85,90,.1); }
-.choice.wrong .letter { background: var(--bad); color: #0f1216; }
+/* - claude - */
+.choice.correct { border-color: var(--good); background: var(--good-tint); }
+.choice.correct .letter { background: var(--good); color: var(--bg); }
+.choice.wrong { border-color: var(--bad); background: var(--bad-tint); }
+.choice.wrong .letter { background: var(--bad); color: var(--bg); }
+.choice.sel { border-color: var(--accent); background: var(--accent-tint); }
+.choice.sel .letter { background: var(--accent); color: var(--on-accent); }
+/* - end claude - */
 .choice.dim { opacity: .55; }
 
 .explain { border-left: 3px solid var(--accent); background: var(--card); border-radius: 0 12px 12px 0; padding: 12px 14px; margin: 4px 0 14px; font-size: 14px; }
@@ -96,8 +123,17 @@ h2 { margin: 0 0 10px; font-size: 20px; }
 .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; background: var(--card2); border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; font-size: 13px; }
-.chip.active { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
+/* - claude - */
+.chip.active { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+/* - end claude - */
 .b-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer; }
+/* - claude - */
+.b-card.is-missed { border-color: var(--bad); }
+.b-card.is-right { border-color: var(--good); }
+.dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; vertical-align: 1px; }
+.dot.missed { background: var(--bad); }
+.dot.right { background: var(--good); }
+/* - end claude - */
 .b-q { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
 .b-hint { font-size: 12px; color: var(--muted); }
 .b-ans { margin-top: 8px; font-size: 14px; }
@@ -112,7 +148,9 @@ h2 { margin: 0 0 10px; font-size: 20px; }
 .c-body { display: flex; flex-direction: column; gap: 6px; }
 .why { font-size: 13px; line-height: 1.4; color: var(--muted); }
 .why.ok { color: var(--good); font-weight: 600; }
-.choice.wrong .why { color: #f7a1a4; }
+/* - claude - */
+.choice.wrong .why { color: #f5a29c; }
+/* - end claude - */
 .choice.dim { opacity: .8; }
 .missed-item .p { color: var(--bad); margin: 6px 0 4px; font-size: 13px; }
 .missed-item .p span { color: var(--muted); }
@@ -141,9 +179,11 @@ h2 { margin: 0 0 10px; font-size: 20px; }
 .match-col { display: flex; flex-direction: column; gap: 8px; }
 .tile { min-height: 52px; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 10px; font-size: 14px; text-align: left; overflow-wrap: anywhere; }
 .tile.acr { font-size: 16px; font-weight: 800; text-align: center; }
-.tile.sel { border-color: var(--accent); background: rgba(79,156,249,.14); }
-.tile.done { border-color: var(--good); background: rgba(62,207,142,.1); color: var(--muted); }
-.tile.miss { border-color: var(--bad); background: rgba(242,85,90,.14); }
+/* - claude - */
+.tile.sel { border-color: var(--accent); background: var(--accent-tint); }
+.tile.done { border-color: var(--good); background: var(--good-tint); color: var(--muted); }
+.tile.miss { border-color: var(--bad); background: var(--bad-tint); }
+/* - end claude - */
 .tf-claim { margin: 0 0 14px; padding: 13px 14px; border: 1.5px dashed var(--line); border-radius: 12px; font-size: 16px; font-weight: 600; }
 .tf-row { display: flex; gap: 10px; }
 .tf-row .choice { align-items: center; justify-content: center; font-weight: 700; }
@@ -187,8 +227,13 @@ const state = {
   extras: store.get('extras', false),
   quiz: null,
   surv: null,
-  browse: { text: '', comp: 0, open: {} },
+  // - claude -
+  browse: { text: '', comp: 0, status: 'all', open: {} },
+  // - end claude -
   missed: new Set(store.get('missed', [])),
+  // - claude -
+  right: new Set(store.get('right', [])),
+  // - end claude -
   stats: store.get('stats', {}),
   best: store.get('best', 0)
 };
@@ -200,6 +245,9 @@ const accColor = p => p >= 80 ? 'var(--good)' : p >= 65 ? 'var(--warn)' : 'var(-
 
 function saveMeta() {
   store.set('missed', [...state.missed]);
+  // - claude -
+  store.set('right', [...state.right]);
+  // - end claude -
   store.set('stats', state.stats);
   store.set('best', state.best);
 }
@@ -220,13 +268,18 @@ function pool() {
     (!state.missedOnly || state.missed.has(q.id))
   );
 }
-const makeItem = q => ({ id: q.id, order: shuffled([0,1,2,3]), picked: null });
+// - claude -
+const makeItem = q => ({ id: q.id, order: shuffled([0,1,2,3]), sel: null, picked: null });
+// - end claude -
 
 function record(q, ok) {
   const s = state.stats[q.c] || { seen: 0, right: 0 };
   s.seen++; if (ok) s.right++;
   state.stats[q.c] = s;
-  if (ok) state.missed.delete(q.id); else state.missed.add(q.id);
+  // - claude -
+  if (ok) { state.missed.delete(q.id); state.right.add(q.id); }
+  else { state.missed.add(q.id); state.right.delete(q.id); }
+  // - end claude -
   saveMeta();
 }
 
@@ -260,13 +313,22 @@ function pauseDrill() { state.quiz.paused = true; render(); window.scrollTo(0, 0
 function resumeDrill() { state.quiz.paused = false; render(); window.scrollTo(0, 0); }
 function endDrill() { state.quiz = null; render(); window.scrollTo(0, 0); }
 
+// - claude -
+// tapping a choice only selects it, so it can be changed. submit locks it in
 function pick(i) {
   const it = state.quiz.items[state.quiz.idx];
   if (it.picked !== null) return;
-  it.picked = i;
-  record(BY_ID[it.id], it.order[i] === 0);
+  it.sel = i;
   render();
 }
+function submit() {
+  const it = state.quiz.items[state.quiz.idx];
+  if (it.picked !== null || it.sel === null) return;
+  it.picked = it.sel;
+  record(BY_ID[it.id], it.order[it.picked] === 0);
+  render();
+}
+// - end claude -
 function next() {
   const qz = state.quiz;
   if (qz.items[qz.idx].picked === null) return;
@@ -291,17 +353,25 @@ function drawSurvival() {
   if (!s.deck.length) s.deck = shuffled(s.pool);
   s.cur = makeItem(BY_ID[s.deck.pop()]);
 }
+// - claude -
 function survPick(i) {
   const s = state.surv;
   if (s.cur.picked !== null) return;
-  s.cur.picked = i;
-  const ok = s.cur.order[i] === 0;
+  s.cur.sel = i;
+  render();
+}
+function survSubmit() {
+  const s = state.surv;
+  if (s.cur.picked !== null || s.cur.sel === null) return;
+  s.cur.picked = s.cur.sel;
+  const ok = s.cur.order[s.cur.picked] === 0;
   record(BY_ID[s.cur.id], ok);
   if (ok) s.streak++;
   else s.lives--;
   if (s.streak > state.best) { state.best = s.streak; s.newBest = true; saveMeta(); }
   render();
 }
+// - end claude -
 function survNext() {
   const s = state.surv;
   if (s.cur.picked === null) return;
@@ -327,7 +397,7 @@ const FDA = {
 const rollEgg = o => {
   const r = Math.random();
   if (r < EGG_CHANCE) o.egg = { type: 'ssn', stage: 'ask' };
-  else if (r < EGG_CHANCE * 2) o.egg = { type: 'fda', order: shuffled([0,1,2,3]), picked: null };
+  else if (r < EGG_CHANCE * 2) o.egg = { type: 'fda', order: shuffled([0,1,2,3]), sel: null, picked: null };
 };
 const eggHost = () => state.tab === 'games' && state.game === 'survival' ? state.surv : state.quiz;
 function eggSubmit(e) {
@@ -339,7 +409,13 @@ function eggSubmit(e) {
 function eggPick(i) {
   const g = eggHost().egg;
   if (g.picked !== null) return;
-  g.picked = i;
+  g.sel = i;
+  render();
+}
+function eggAnswer() {
+  const g = eggHost().egg;
+  if (g.picked !== null || g.sel === null) return;
+  g.picked = g.sel;
   render();
 }
 const eggAnswered = g => g.type === 'ssn' ? g.stage === 'done' : g.picked !== null;
@@ -361,9 +437,10 @@ function renderEgg(o) {
     body = g.order.map((oi, i) => {
       let cls = 'choice';
       if (answered) cls += oi === 0 ? ' correct' : i === g.picked ? ' wrong' : ' dim';
+      else if (i === g.sel) cls += ' sel';
       const note = !answered ? '' : `<span class="why${oi === 0 ? ' ok' : ''}">${oi === 0 ? '✓' : '✗'} ${esc(FDA.w[oi])}</span>`;
-      return `<button class="${cls}" onclick="eggPick(${i})"><span class="letter">${LETTERS[i]}</span><span class="c-body"><span>${esc(FDA.o[oi])}</span>${note}</span></button>`;
-    }).join('') + (answered ? `<button class="primary" onclick="eggContinue()">Continue</button>` : '');
+      return `<button class="${cls}" ${answered ? '' : `aria-pressed="${i === g.sel}"`} onclick="eggPick(${i})"><span class="letter">${LETTERS[i]}</span><span class="c-body"><span>${esc(FDA.o[oi])}</span>${note}</span></button>`;
+    }).join('') + (answered ? `<button class="primary" onclick="eggContinue()">Continue</button>` : submitBtn(g.sel, 'eggAnswer'));
   }
   return `
   <div class="screen quiz">
@@ -384,6 +461,9 @@ function resetProgress() {
   if (!state.confirmReset) { state.confirmReset = true; render(); return; }
   state.confirmReset = false;
   state.missed = new Set(); state.stats = {}; state.best = 0;
+  // - claude -
+  state.right = new Set();
+  // - end claude -
   state.acr.missed = new Set(); store.set('acr_missed', []);
   ['speed', 'match', 'tf', 'spell'].forEach(k => setBest(k, 0));
   saveMeta(); render();
@@ -400,12 +480,21 @@ function choicesHtml(it, handler) {
       else if (i === it.picked) cls += ' wrong';
       else cls += ' dim';
     }
+    // - claude -
+    else if (i === it.sel) cls += ' sel';
+    // - end claude -
     const note = !answered ? '' : oi === 0
       ? `<span class="why ok">✓ Correct answer</span>`
       : `<span class="why">✗ ${esc(q.w[oi - 1])}</span>`;
-    return `<button class="${cls}" onclick="${handler}(${i})"><span class="letter">${LETTERS[i]}</span><span class="c-body"><span>${esc(q.o[oi])}</span>${note}</span></button>`;
+    // - claude -
+    return `<button class="${cls}" ${answered ? '' : `aria-pressed="${i === it.sel}"`} onclick="${handler}(${i})"><span class="letter">${LETTERS[i]}</span><span class="c-body"><span>${esc(q.o[oi])}</span>${note}</span></button>`;
+    // - end claude -
   }).join('');
 }
+
+// - claude -
+const submitBtn = (sel, fn) => `<button class="primary" ${sel === null ? 'disabled' : ''} onclick="${fn}()">Submit</button>`;
+// - end claude -
 
 function explainHtml(it) {
   if (it.picked === null) return '';
@@ -442,8 +531,9 @@ function renderHome() {
   <div class="screen home">
     <div class="hero">
       <div class="eyebrow">WGU C724 &middot; INFORMATION SYSTEMS MANAGEMENT</div>
-      <h1>C724 Drill</h1>
-      <p class="sub">${QB.filter(q => !q.x).length} questions on the Laudon 17e book and current pre-assessment topics, organized by the 7 sections of the official C724 study guide.</p>
+      <!-- - claude - -->
+      <h1>Drill</h1>
+      <!-- - end claude - -->
     </div>
 
     <div class="panel">
@@ -480,7 +570,6 @@ function renderHome() {
 
     <button class="primary" ${sessionN ? '' : 'disabled'} onclick="startDrill()">Start ${sessionN} question${sessionN===1?'':'s'}</button>
     ${resume}
-    <p class="note">Answer choices are shuffled every time. After you answer, every choice shows why it's right or wrong. Use ‹ Back to revisit earlier questions.</p>
   </div>`;
 }
 
@@ -502,7 +591,9 @@ function renderQuiz() {
     <p class="q-text">${esc(q.q)}</p>
     ${choicesHtml(it, 'pick')}
     ${explainHtml(it)}
-    ${it.picked !== null ? `<button class="primary" onclick="next()">${qz.idx < qz.items.length - 1 ? 'Next question' : 'See results'}</button>` : ''}
+    <!-- - claude - -->
+    ${it.picked !== null ? `<button class="primary" onclick="next()">${qz.idx < qz.items.length - 1 ? 'Next question' : 'See results'}</button>` : submitBtn(it.sel, 'submit')}
+    <!-- - end claude - -->
   </div>`;
 }
 
@@ -586,36 +677,61 @@ function renderSurvival() {
     <p class="q-text">${esc(q.q)}</p>
     ${choicesHtml(s.cur, 'survPick')}
     ${explainHtml(s.cur)}
-    ${s.cur.picked !== null ? `<button class="primary" onclick="survNext()">${s.lives <= 0 ? 'See score' : 'Next'}</button>` : ''}
+    <!-- - claude - -->
+    ${s.cur.picked !== null ? `<button class="primary" onclick="survNext()">${s.lives <= 0 ? 'See score' : 'Next'}</button>` : submitBtn(s.cur.sel, 'survSubmit')}
+    <!-- - end claude - -->
   </div>`;
 }
 
-function browseMatches() {
+// - claude -
+// missed and right hold each question's last result from drills and games, so a miss after a right answer moves it back to missed
+const statusOf = id => state.missed.has(id) ? 'missed' : state.right.has(id) ? 'right' : 'new';
+const STATUSES = [['all', 'All'], ['missed', 'Missed'], ['right', 'Correct'], ['new', 'Not answered']];
+function browseStatus(s) { state.browse.status = s; renderBrowseList(); }
+function statusChipsHtml() {
+  const base = browseMatches(true);
+  return STATUSES.map(([s, l]) => {
+    const n = s === 'all' ? base.length : base.filter(q => statusOf(q.id) === s).length;
+    const dot = s === 'missed' || s === 'right' ? `<span class="dot ${s}"></span>` : '';
+    return `<button class="chip ${state.browse.status === s ? 'active' : ''}" onclick="browseStatus('${s}')">${dot}${l} (${n})</button>`;
+  }).join('');
+}
+
+function browseMatches(anyStatus) {
   const t = state.browse.text.trim().toLowerCase();
   return QB.filter(q =>
     (!state.browse.comp || q.c === state.browse.comp) &&
+    (anyStatus || state.browse.status === 'all' || statusOf(q.id) === state.browse.status) &&
     (!t || (q.q + ' ' + q.o.join(' ') + ' ' + q.e + ' ' + q.t + ' ch ' + q.ch + ' ch. ' + q.ch).toLowerCase().includes(t))
   );
 }
+// - end claude -
 
 function browseListHtml() {
   const list = browseMatches();
   if (!list.length) return '<div class="empty">No matches.</div>';
   return `<div class="b-hint" style="margin-bottom:8px">${list.length} question${list.length===1?'':'s'} · tap a card to reveal the answer</div>` + list.map(q => {
     const open = state.browse.open[q.id];
-    return `<div class="b-card" onclick="toggleOpen('${q.id}')">
+    // - claude -
+    const st = statusOf(q.id);
+    return `<div class="b-card${st === 'new' ? '' : ' is-' + st}" onclick="toggleOpen('${q.id}')">
       ${tagsHtml(q)}
       <div class="b-q">${esc(q.q)}</div>
       ${open
         ? `<div class="b-ans"><div class="a">✓ ${esc(q.o[0])}</div><div style="margin-bottom:8px">${esc(q.e)}</div>${q.o.slice(1).map((o, k) => `<div class="w"><b>✗ ${esc(o)}</b><br>${esc(q.w[k])}</div>`).join('')}</div>`
         : '<div class="b-hint">Tap to show answer</div>'}
     </div>`;
+    // - end claude -
   }).join('');
 }
 
 function renderBrowseList() {
   const el = document.getElementById('browse-list');
   if (el) el.innerHTML = browseListHtml();
+  // - claude -
+  const st = document.getElementById('browse-status');
+  if (st) st.innerHTML = statusChipsHtml();
+  // - end claude -
 }
 
 function renderBrowse() {
@@ -624,12 +740,16 @@ function renderBrowse() {
   return `
   <div class="screen browse">
     <div class="hero">
-      <div class="eyebrow">REFERENCE</div>
+      <!-- - claude - -->
+      <div class="eyebrow">WGU C724 &middot; INFORMATION SYSTEMS MANAGEMENT</div>
+      <!-- - end claude - -->
       <h1>Browse</h1>
-      <p class="sub">Search every question, answer and explanation. Your drill stays where you left it.</p>
     </div>
     <input class="search" placeholder="Search: 'pharming', 'data mart', 'ch. 9'" value="${esc(state.browse.text)}" oninput="browseText(this.value)">
     <div class="chips">${chips}</div>
+    <!-- - claude - -->
+    <div class="chips" id="browse-status">${statusChipsHtml()}</div>
+    <!-- - end claude - -->
     <div id="browse-list">${browseListHtml()}</div>
     <button class="secondary" style="margin-top:20px" onclick="resetProgress()">${state.confirmReset ? 'Tap again to confirm reset' : 'Reset saved progress (accuracy, misses, game bests)'}</button>
   </div>`;
@@ -686,7 +806,9 @@ function acrMakeItem(ei, dir) {
     if (picks.length === 3) break;
     if (!used.has(label(i))) { used.add(label(i)); picks.push(i); }
   }
-  return { e: ei, dir, opts: shuffled([ei, ...picks]), picked: null };
+  // - claude -
+  return { e: ei, dir, opts: shuffled([ei, ...picks]), sel: null, picked: null };
+  // - end claude -
 }
 
 function acrStart(list) {
@@ -698,16 +820,25 @@ function acrStart(list) {
   state.tab = 'games'; state.game = 'acronyms';
   render(); window.scrollTo(0, 0);
 }
+// - claude -
 function acrPick(i) {
   const run = state.acr.run;
   const it = run.items[run.idx];
   if (it.picked !== null) return;
-  it.picked = i;
+  it.sel = i;
+  render();
+}
+function acrSubmit() {
+  const run = state.acr.run;
+  const it = run.items[run.idx];
+  if (it.picked !== null || it.sel === null) return;
+  it.picked = it.sel;
   const id = ACR_ID(ACR[it.e]);
-  if (it.opts[i] === it.e) state.acr.missed.delete(id); else state.acr.missed.add(id);
+  if (it.opts[it.picked] === it.e) state.acr.missed.delete(id); else state.acr.missed.add(id);
   store.set('acr_missed', [...state.acr.missed]);
   render();
 }
+// - end claude -
 function acrNext() {
   const run = state.acr.run;
   if (run.items[run.idx].picked === null) return;
@@ -730,10 +861,15 @@ function acrChoicesHtml(it) {
     const o = ACR[oi];
     let cls = 'choice';
     if (answered) cls += oi === it.e ? ' correct' : i === it.picked ? ' wrong' : ' dim';
+    // - claude -
+    else if (i === it.sel) cls += ' sel';
+    // - end claude -
     const note = !answered ? '' : oi === it.e
       ? '<span class="why ok">✓ Correct answer</span>'
       : `<span class="why">✗ ${it.dir === 'af' ? 'That one is ' + esc(o.a) : esc(o.a) + ': ' + esc(o.f)}</span>`;
-    return `<button class="${cls}" onclick="acrPick(${i})"><span class="letter">${LETTERS[i]}</span><span class="c-body"><span>${esc(it.dir === 'af' ? o.f : o.a)}</span>${note}</span></button>`;
+    // - claude -
+    return `<button class="${cls}" ${answered ? '' : `aria-pressed="${i === it.sel}"`} onclick="acrPick(${i})"><span class="letter">${LETTERS[i]}</span><span class="c-body"><span>${esc(it.dir === 'af' ? o.f : o.a)}</span>${note}</span></button>`;
+    // - end claude -
   }).join('');
 }
 
@@ -827,7 +963,9 @@ function renderAcrQuiz() {
       : `<p class="acr-ask">Which acronym is this?</p><p class="q-text">${esc(e.f)}</p>`}
     ${acrChoicesHtml(it)}
     ${it.picked === null ? '' : `<div class="explain ${ok ? 'ok' : 'no'}"><b>${ok ? 'CORRECT' : 'NOT QUITE'}: ${esc(e.a)} = ${esc(e.f)}</b>${esc(e.d)}</div>`}
-    ${it.picked !== null ? `<button class="primary" onclick="acrNext()">${run.idx < run.items.length - 1 ? 'Next acronym' : 'See results'}</button>` : ''}
+    <!-- - claude - -->
+    ${it.picked !== null ? `<button class="primary" onclick="acrNext()">${run.idx < run.items.length - 1 ? 'Next acronym' : 'See results'}</button>` : submitBtn(it.sel, 'acrSubmit')}
+    <!-- - end claude - -->
   </div>`;
 }
 
@@ -945,9 +1083,10 @@ function renderGamesList() {
   return `
   <div class="screen games">
     <div class="hero">
-      <div class="eyebrow">STUDY GAMES</div>
+      <!-- - claude - -->
+      <div class="eyebrow">WGU C724 &middot; INFORMATION SYSTEMS MANAGEMENT</div>
+      <!-- - end claude - -->
       <h1>Games</h1>
-      <p class="sub">Different ways to practice the same material.</p>
     </div>
     ${GAMES.map(g => `<button class="game-card" onclick="openGame('${g.id}')"><span class="game-title">${g.name}</span><span class="game-desc">${g.desc}</span><span class="game-meta">${g.live() ? '<span class="game-live">In progress · </span>' : ''}${esc(g.meta())}</span></button>`).join('')}
   </div>`;
@@ -1001,10 +1140,19 @@ function speedEnd() {
   if (s.score > state.bests.speed) { setBest('speed', s.score); s.newBest = true; }
   if (onGame('speed')) { render(); window.scrollTo(0, 0); } else refreshOffGame();
 }
+// - claude -
 function speedPick(i) {
   const s = state.speed;
   if (!s || s.over || s.lock || s.cur.picked !== null) return;
+  s.cur.sel = i;
+  render();
+}
+function speedSubmit() {
+  const s = state.speed;
+  if (!s || s.over || s.lock || s.cur.picked !== null || s.cur.sel === null) return;
+  const i = s.cur.sel;
   s.cur.picked = i;
+// - end claude -
   const q = BY_ID[s.cur.id];
   const ok = s.cur.order[i] === 0;
   record(q, ok);
@@ -1056,6 +1204,9 @@ function renderSpeed() {
     ${tagsHtml(q)}
     <p class="q-text">${esc(q.q)}</p>
     ${choicesHtml(s.cur, 'speedPick')}
+    <!-- - claude - -->
+    ${s.cur.picked === null ? submitBtn(s.cur.sel, 'speedSubmit') : ''}
+    <!-- - end claude - -->
   </div>`;
 }
 
@@ -1196,16 +1347,29 @@ const tfOk = it => it.said === (it.shown === 0);
 function tfStart() {
   const qs = qbPool();
   if (!qs.length) return;
-  state.tf = { items: shuffled(qs).slice(0, TF_LEN).map(q => ({ id: q.id, shown: Math.random() < 0.5 ? 0 : 1 + Math.floor(Math.random() * 3), said: null })), idx: 0, over: false, newBest: false };
+  // - claude -
+  state.tf = { items: shuffled(qs).slice(0, TF_LEN).map(q => ({ id: q.id, shown: Math.random() < 0.5 ? 0 : 1 + Math.floor(Math.random() * 3), sel: null, said: null })), idx: 0, over: false, newBest: false };
+  // - end claude -
   render(); window.scrollTo(0, 0);
 }
+// - claude -
 function tfSay(right) {
   const t = state.tf;
   const it = t.items[t.idx];
   if (it.said !== null) return;
-  it.said = right;
+  it.sel = right;
   render();
 }
+// counts toward the question's missed / correct status in browse, like the drill
+function tfSubmit() {
+  const t = state.tf;
+  const it = t.items[t.idx];
+  if (it.said !== null || it.sel === null) return;
+  it.said = it.sel;
+  record(BY_ID[it.id], tfOk(it));
+  render();
+}
+// - end claude -
 function tfNext() {
   const t = state.tf;
   if (t.items[t.idx].said === null) return;
@@ -1253,7 +1417,10 @@ function renderTf() {
   const sayBtn = (val, label) => {
     let cls = 'choice';
     if (it.said !== null) cls += val === (it.shown === 0) ? ' correct' : it.said === val ? ' wrong' : ' dim';
-    return `<button class="${cls}" onclick="tfSay(${val})"><span class="letter">${val ? '✓' : '✗'}</span><span>${label}</span></button>`;
+    // - claude -
+    else if (it.sel === val) cls += ' sel';
+    return `<button class="${cls}" ${it.said !== null ? '' : `aria-pressed="${it.sel === val}"`} onclick="tfSay(${val})"><span class="letter">${val ? '✓' : '✗'}</span><span>${label}</span></button>`;
+    // - end claude -
   };
   return `
   <div class="screen quiz">
@@ -1268,8 +1435,10 @@ function renderTf() {
     <p class="acr-ask">Proposed answer</p>
     <div class="tf-claim">${esc(q.o[it.shown])}</div>
     <div class="tf-row">${sayBtn(true, 'Right answer')}${sayBtn(false, 'Wrong answer')}</div>
-    ${it.said === null ? '' : `<div class="explain ${tfOk(it) ? 'ok' : 'no'}"><b>${tfOk(it) ? 'CORRECT' : 'NOT QUITE'}</b>${tfExplain(it)}</div>
+    <!-- - claude - -->
+    ${it.said === null ? submitBtn(it.sel, 'tfSubmit') : `<div class="explain ${tfOk(it) ? 'ok' : 'no'}"><b>${tfOk(it) ? 'CORRECT' : 'NOT QUITE'}</b>${tfExplain(it)}</div>
     <button class="primary" onclick="tfNext()">${t.idx < t.items.length - 1 ? 'Next' : 'See score'}</button>`}
+    <!-- - end claude - -->
   </div>`;
 }
 
@@ -1362,6 +1531,23 @@ function renderSpell() {
   </div>`;
 }
 
+// - claude -
+// on question screens, fade the tag row's right edge only when the tags don't fit. the 24px is the gap and spacer that .more adds
+function markTagRows() {
+  const rows = [...document.querySelectorAll('.quiz .tag-row')];
+  const more = rows.map(r => r.scrollWidth - (r.classList.contains('more') ? 24 : 0) > r.clientWidth + 1);
+  rows.forEach((r, i) => {
+    r.classList.toggle('more', more[i]);
+    r.setAttribute('role', 'group');
+    r.setAttribute('aria-label', 'Question tags');
+    // a row that scrolls needs to be reachable by keyboard too
+    if (more[i]) r.tabIndex = 0;
+    else r.removeAttribute('tabindex');
+  });
+}
+window.addEventListener('resize', markTagRows);
+// - end claude -
+
 function renderTabs() {
   const live = state.quiz && !state.quiz.paused && !state.quiz.done;
   const tabs = [['drill', live ? 'Drill •' : 'Drill'], ['games', gamesLive() ? 'Games •' : 'Games'], ['browse', 'Browse']];
@@ -1378,42 +1564,66 @@ function render() {
   // - end claude -
   else body = renderHome();
   document.getElementById('app').innerHTML = body + renderTabs();
+  // - claude -
+  markTagRows();
+  // - end claude -
 }
 
+// - claude -
+// what the keys do on the question that's on screen
+function keyTarget() {
+  const egg = g => ({
+    pick: i => { if (g.type === 'fda') eggPick(i); },
+    go: () => { if (eggAnswered(g)) eggContinue(); else if (g.type === 'fda') eggAnswer(); },
+    next: () => { if (eggAnswered(g)) eggContinue(); }
+  });
+  if (state.tab === 'drill') {
+    const qz = state.quiz;
+    if (!qz || qz.paused || qz.done) return null;
+    if (qz.egg) return egg(qz.egg);
+    const it = qz.items[qz.idx];
+    return { pick, go: () => { if (it.picked === null) submit(); else next(); }, next: () => { if (it.picked !== null) next(); } };
+  }
+  if (state.tab !== 'games') return null;
+  const g = state.game;
+  if (g === 'survival' && state.surv && !state.surv.over) {
+    const s = state.surv;
+    if (s.egg) return egg(s.egg);
+    return { pick: survPick, go: () => { if (s.cur.picked === null) survSubmit(); else survNext(); }, next: () => { if (s.cur.picked !== null) survNext(); } };
+  }
+  if (g === 'acronyms' && state.acr.run && !state.acr.run.paused && !state.acr.run.done) {
+    const it = state.acr.run.items[state.acr.run.idx];
+    return { pick: acrPick, go: () => { if (it.picked === null) acrSubmit(); else acrNext(); }, next: () => { if (it.picked !== null) acrNext(); } };
+  }
+  if (g === 'speed' && state.speed && !state.speed.over) return { pick: speedPick, go: speedSubmit, next: () => {} };
+  if (g === 'tf' && state.tf && !state.tf.over) {
+    const it = state.tf.items[state.tf.idx];
+    return { pick: i => { if (i < 2) tfSay(i === 0); }, go: () => { if (it.said === null) tfSubmit(); else tfNext(); }, next: () => { if (it.said !== null) tfNext(); } };
+  }
+  return null;
+}
+
+// 1-4 (top row or numpad) or a-d picks, space or enter submits, then space or enter goes to the next question
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();
-  if (k === 'enter' && e.target.tagName === 'BUTTON') return;
-  const idx = ['1','2','3','4'].indexOf(k) > -1 ? Number(k) - 1 : ['a','b','c','d'].indexOf(k);
-  // - claude -
-  const host = eggHost();
-  const eggOn = state.tab === 'drill' ? state.quiz && !state.quiz.paused : state.tab === 'games' && state.game === 'survival';
-  if (eggOn && host && host.egg) {
-    if (eggAnswered(host.egg)) { if (k === 'enter') eggContinue(); }
-    else if (host.egg.type === 'fda' && idx > -1) eggPick(idx);
-    return;
-  }
-  // - end claude -
-  if (state.tab === 'drill' && state.quiz && !state.quiz.paused && !state.quiz.done) {
-    if (idx > -1) pick(idx);
-    else if (k === 'enter' || k === 'arrowright') next();
-  } else if (state.tab === 'games') {
-    const g = state.game;
-    if (g === 'survival' && state.surv && !state.surv.over) {
-      if (idx > -1) survPick(idx);
-      else if (k === 'enter') survNext();
-    } else if (g === 'acronyms' && state.acr.run && !state.acr.run.paused && !state.acr.run.done) {
-      if (idx > -1) acrPick(idx);
-      else if (k === 'enter' || k === 'arrowright') acrNext();
-    } else if (g === 'speed' && state.speed && !state.speed.over) {
-      if (idx > -1) speedPick(idx);
-    } else if (g === 'tf' && state.tf && !state.tf.over) {
-      if (k === 't' || k === '1') tfSay(true);
-      else if (k === 'f' || k === '2') tfSay(false);
-      else if (k === 'enter' || k === 'arrowright') tfNext();
-    }
-  }
+  const go = k === ' ' || k === 'enter';
+  // a focused button already handles its own space and enter
+  if (go && e.target.tagName === 'BUTTON') return;
+  const t = keyTarget();
+  if (!t) return;
+  // e.code catches the numpad even with num lock off
+  const num = /^(?:Digit|Numpad)([1-4])$/.exec(e.code || '');
+  let idx = num ? Number(num[1]) - 1 : ['1', '2', '3', '4'].indexOf(k);
+  if (idx < 0) idx = ['a', 'b', 'c', 'd'].indexOf(k);
+  if (state.tab === 'games' && state.game === 'tf' && (k === 't' || k === 'f')) idx = k === 't' ? 0 : 1;
+  if (go) {
+    e.preventDefault();
+    if (!e.repeat) t.go();
+  } else if (k === 'arrowright') t.next();
+  else if (idx > -1) t.pick(idx);
 });
+// - end claude -
 
 render();
 </script>
