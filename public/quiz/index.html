@@ -395,17 +395,9 @@ const FDA = {
   ]
 };
 const rollEgg = o => {
-  const r = Math.random();
-  if (r < EGG_CHANCE) o.egg = { type: 'ssn', stage: 'ask' };
-  else if (r < EGG_CHANCE * 2) o.egg = { type: 'fda', order: shuffled([0,1,2,3]), sel: null, picked: null };
+  if (Math.random() < EGG_CHANCE) o.egg = { order: shuffled([0,1,2,3]), sel: null, picked: null };
 };
 const eggHost = () => state.tab === 'games' && state.game === 'survival' ? state.surv : state.quiz;
-function eggSubmit(e) {
-  e.preventDefault();
-  e.target.reset();
-  eggHost().egg.stage = 'done';
-  render();
-}
 function eggPick(i) {
   const g = eggHost().egg;
   if (g.picked !== null) return;
@@ -418,35 +410,24 @@ function eggAnswer() {
   g.picked = g.sel;
   render();
 }
-const eggAnswered = g => g.type === 'ssn' ? g.stage === 'done' : g.picked !== null;
+const eggAnswered = g => g.picked !== null;
 function eggContinue() { eggHost().egg = null; render(); window.scrollTo(0, 0); }
 
 function renderEgg(o) {
   const g = o.egg;
-  let body;
-  if (g.type === 'ssn') {
-    body = g.stage === 'ask'
-      ? `<form onsubmit="eggSubmit(event)" autocomplete="off">
-          <input class="search" type="password" inputmode="numeric" autocomplete="off" placeholder="Type it here..." aria-label="Answer">
-          <button class="primary" type="submit">Submit</button>
-        </form>`
-      : `<div class="explain ok"><b>CORRECT</b>Every answer is correct. Nothing you typed was saved, sent or even read. 😉</div>
-        <button class="primary" onclick="eggContinue()">Continue</button>`;
-  } else {
-    const answered = g.picked !== null;
-    body = g.order.map((oi, i) => {
-      let cls = 'choice';
-      if (answered) cls += oi === 0 ? ' correct' : i === g.picked ? ' wrong' : ' dim';
-      else if (i === g.sel) cls += ' sel';
-      const note = !answered ? '' : `<span class="why${oi === 0 ? ' ok' : ''}">${oi === 0 ? '✓' : '✗'} ${esc(FDA.w[oi])}</span>`;
-      return `<button class="${cls}" ${answered ? '' : `aria-pressed="${i === g.sel}"`} onclick="eggPick(${i})"><span class="letter">${LETTERS[i]}</span><span class="c-body"><span>${esc(FDA.o[oi])}</span>${note}</span></button>`;
-    }).join('') + (answered ? `<button class="primary" onclick="eggContinue()">Continue</button>` : submitBtn(g.sel, 'eggAnswer'));
-  }
+  const answered = g.picked !== null;
+  const body = g.order.map((oi, i) => {
+    let cls = 'choice';
+    if (answered) cls += oi === 0 ? ' correct' : i === g.picked ? ' wrong' : ' dim';
+    else if (i === g.sel) cls += ' sel';
+    const note = !answered ? '' : `<span class="why${oi === 0 ? ' ok' : ''}">${oi === 0 ? '✓' : '✗'} ${esc(FDA.w[oi])}</span>`;
+    return `<button class="${cls}" ${answered ? '' : `aria-pressed="${i === g.sel}"`} onclick="eggPick(${i})"><span class="letter">${LETTERS[i]}</span><span class="c-body"><span>${esc(FDA.o[oi])}</span>${note}</span></button>`;
+  }).join('') + (answered ? `<button class="primary" onclick="eggContinue()">Continue</button>` : submitBtn(g.sel, 'eggAnswer'));
   return `
   <div class="screen quiz">
     <div class="topbar"><span class="counter">Bonus question</span></div>
     <div class="tag-row"><span class="tag hard">SPECIAL QUESTION</span></div>
-    <p class="q-text">${g.type === 'ssn' ? "What's your social security?" : esc(FDA.q)}</p>
+    <p class="q-text">${esc(FDA.q)}</p>
     ${body}
   </div>`;
 }
@@ -1573,8 +1554,8 @@ function render() {
 // what the keys do on the question that's on screen
 function keyTarget() {
   const egg = g => ({
-    pick: i => { if (g.type === 'fda') eggPick(i); },
-    go: () => { if (eggAnswered(g)) eggContinue(); else if (g.type === 'fda') eggAnswer(); },
+    pick: eggPick,
+    go: () => { if (eggAnswered(g)) eggContinue(); else eggAnswer(); },
     next: () => { if (eggAnswered(g)) eggContinue(); }
   });
   if (state.tab === 'drill') {
