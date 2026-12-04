@@ -86,6 +86,7 @@ h2 { margin: 0 0 10px; font-size: 20px; }
 .tag { font-size: 12px; font-weight: 700; letter-spacing: .04em; padding: 3px 8px; border-radius: 99px; background: var(--card2); color: var(--muted); border: 1px solid var(--line); }
 /* - claude - */
 .tag.hard { color: var(--warn); border-color: rgba(249, 197, 58, .4); }
+.tag.pa { color: var(--accent); border-color: rgba(79, 156, 249, .45); }
 /* on question screens the tags stay on one line. if they don't fit, the row scrolls sideways and fades at the right edge (markTagRows adds .more) */
 .quiz .tag-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .quiz .tag-row::-webkit-scrollbar { display: none; }
@@ -225,6 +226,7 @@ const state = {
   shuffle: store.get('shuffle', true),
   missedOnly: false,
   extras: store.get('extras', false),
+  qset: store.get('qset', 'all'),
   quiz: null,
   surv: null,
   // - claude -
@@ -257,12 +259,16 @@ function savePrefs() {
   store.set('length', state.length);
   store.set('shuffle', state.shuffle);
   store.set('extras', state.extras);
+  store.set('qset', state.qset);
 }
 const inScope = q => state.extras || !q.x;
+// question set: every question, only the pre-assessment, or the pre-assessment plus the questions that support it
+const inSet = q => state.qset === 'pa' ? !!q.pa : state.qset === 'par' ? !!(q.pa || q.pr) : true;
 
 function pool() {
   return QB.filter(q =>
     inScope(q) &&
+    inSet(q) &&
     state.comps.includes(q.c) &&
     (state.diff === 'all' || String(q.d) === state.diff) &&
     (!state.missedOnly || state.missed.has(q.id))
@@ -295,6 +301,7 @@ function setLength(v) { state.length = v; savePrefs(); render(); }
 function toggleShuffle() { state.shuffle = !state.shuffle; savePrefs(); render(); }
 function toggleMissed() { state.missedOnly = !state.missedOnly; render(); }
 function toggleExtras() { state.extras = !state.extras; savePrefs(); render(); }
+function setQset(v) { state.qset = v; savePrefs(); render(); }
 
 function startDrill(list) {
   let qs = list || pool();
@@ -341,7 +348,7 @@ function next() {
 function prev() { if (state.quiz.idx > 0) { state.quiz.idx--; render(); window.scrollTo(0, 0); } }
 
 function startSurvival() {
-  const qs = QB.filter(q => inScope(q) && state.comps.includes(q.c));
+  const qs = QB.filter(q => inScope(q) && inSet(q) && state.comps.includes(q.c));
   if (!qs.length) return;
   state.surv = { pool: qs.map(q => q.id), deck: shuffled(qs).map(q => q.id), cur: null, lives: 3, streak: 0, over: false, newBest: false };
   drawSurvival();
@@ -437,6 +444,7 @@ function quitSurvival() { state.surv = null; render(); window.scrollTo(0, 0); }
 
 function browseText(v) { state.browse.text = v; renderBrowseList(); }
 function browseComp(c) { state.browse.comp = c; render(); }
+function browsePA() { state.browse.comp = state.browse.comp === 'pa' ? 0 : 'pa'; render(); }
 function toggleOpen(id) { state.browse.open[id] = !state.browse.open[id]; renderBrowseList(); }
 function resetProgress() {
   if (!state.confirmReset) { state.confirmReset = true; render(); return; }
@@ -485,12 +493,12 @@ function explainHtml(it) {
 }
 
 function tagsHtml(q) {
-  return `<div class="tag-row"><span class="tag">C${q.c} · ${esc(SHORT[q.c])}</span><span class="tag">${esc(q.t)}</span>${q.old ? '<span class="tag hard">OLDER COURSE · BONUS</span>' : `<span class="tag">Laudon ch. ${q.ch}</span>`}${q.ng ? '<span class="tag">NOT IN STUDY GUIDE</span>' : ''}${q.d === 2 ? '<span class="tag hard">SCENARIO / HARD</span>' : ''}</div>`;
+  return `<div class="tag-row"><span class="tag">C${q.c} · ${esc(SHORT[q.c])}</span><span class="tag">${esc(q.t)}</span>${q.pa ? '<span class="tag pa">PRE-ASSESSMENT</span>' : q.pr ? '<span class="tag pa">PA RELATED</span>' : ''}${q.old ? '<span class="tag hard">OLDER COURSE · BONUS</span>' : `<span class="tag">Laudon ch. ${q.ch}</span>`}${q.ng ? '<span class="tag">NOT IN STUDY GUIDE</span>' : ''}${q.d === 2 ? '<span class="tag hard">SCENARIO / HARD</span>' : ''}</div>`;
 }
 
 function renderHome() {
   const p = pool();
-  const counts = {}; QB.filter(inScope).forEach(q => { counts[q.c] = (counts[q.c] || 0) + 1; });
+  const counts = {}; QB.filter(q => inScope(q) && inSet(q)).forEach(q => { counts[q.c] = (counts[q.c] || 0) + 1; });
   const compRows = Object.keys(COMPS).map(Number).map(c => {
     const on = state.comps.includes(c);
     const s = state.stats[c];
@@ -498,10 +506,12 @@ function renderHome() {
     return `<div class="comp-row" onclick="toggleComp(${c})">
       <div class="comp-check ${on ? 'on' : ''}">${on ? '✓' : ''}</div>
       <div class="comp-name"><span class="comp-num">${c}</span> ${esc(COMPS[c])}<div class="b-hint">${SECTION_CH[c]}</div></div>
-      <div class="comp-count">${counts[c]}</div>
+      <div class="comp-count">${counts[c] || 0}</div>
       <div class="comp-acc" style="color:${acc === null ? 'var(--muted)' : accColor(acc)}">${acc === null ? '—' : acc + '%'}</div>
     </div>`;
   }).join('');
+  const nPA = QB.filter(q => q.pa).length, nPAR = QB.filter(q => (q.pa || q.pr) && inScope(q)).length;
+  const setBtns = [['all','All questions'],['pa',`Pre-assessment (${nPA})`],['par',`PA + related (${nPAR})`]].map(([v,l]) => `<button class="opt-btn ${state.qset===v?'active':''}" onclick="setQset('${v}')">${l}</button>`).join('');
   const diffBtns = [['all','All'],['1','Standard'],['2','Scenario / Hard']].map(([v,l]) => `<button class="opt-btn ${state.diff===v?'active':''}" onclick="setDiff('${v}')">${l}</button>`).join('');
   const lengthBtns = [['10','10'],['25','25'],['50','50'],['all','All']].map(([v,l]) => `<button class="opt-btn ${state.length===v?'active':''}" onclick="setLength('${v}')">${l}</button>`).join('');
   const resume = state.quiz && state.quiz.paused && !state.quiz.done
@@ -525,6 +535,10 @@ function renderHome() {
 
     <div class="panel">
       <div class="panel-title">PARAMETERS</div>
+      <div class="param-group">
+        <div class="param-label">Question set</div>
+        <div class="btn-group">${setBtns}</div>
+      </div>
       <div class="param-group">
         <div class="param-label">Difficulty</div>
         <div class="btn-group">${diffBtns}</div>
@@ -616,7 +630,7 @@ function renderResults() {
 function renderSurvival() {
   const s = state.surv;
   if (!s) {
-    const n = QB.filter(q => inScope(q) && state.comps.includes(q.c)).length;
+    const n = QB.filter(q => inScope(q) && inSet(q) && state.comps.includes(q.c)).length;
     return `
     <div class="screen">
       ${backBtn()}
@@ -628,7 +642,7 @@ function renderSurvival() {
       <div class="panel">
         <div class="panel-title">BEST STREAK</div>
         <div class="score-big" style="font-size:44px">${state.best}</div>
-        <div class="b-hint">Uses the competencies checked on the Drill tab (${state.comps.length} selected, ${n} questions). Includes all difficulty levels.</div>
+        <div class="b-hint">Uses the competencies and question set chosen on the Drill tab (${state.comps.length} selected, ${n} questions). Includes all difficulty levels.</div>
       </div>
       <button class="primary" ${n ? '' : 'disabled'} onclick="startSurvival()">Start</button>
     </div>`;
@@ -681,9 +695,9 @@ function statusChipsHtml() {
 function browseMatches(anyStatus) {
   const t = state.browse.text.trim().toLowerCase();
   return QB.filter(q =>
-    (!state.browse.comp || q.c === state.browse.comp) &&
+    (!state.browse.comp || (state.browse.comp === 'pa' ? !!q.pa : q.c === state.browse.comp)) &&
     (anyStatus || state.browse.status === 'all' || statusOf(q.id) === state.browse.status) &&
-    (!t || (q.q + ' ' + q.o.join(' ') + ' ' + q.e + ' ' + q.t + ' ch ' + q.ch + ' ch. ' + q.ch).toLowerCase().includes(t))
+    (!t || (q.q + ' ' + q.o.join(' ') + ' ' + q.e + ' ' + q.t + ' ch ' + q.ch + ' ch. ' + q.ch + (q.pa ? ' pre-assessment' : q.pr ? ' pa related' : '')).toLowerCase().includes(t))
   );
 }
 // - end claude -
@@ -717,7 +731,8 @@ function renderBrowseList() {
 
 function renderBrowse() {
   const chips = [[0,'All']].concat(Object.keys(COMPS).map(c => [Number(c), c + '. ' + SHORT[c]]))
-    .map(([c,l]) => `<button class="chip ${state.browse.comp===c?'active':''}" onclick="browseComp(${c})">${esc(l)}</button>`).join('');
+    .map(([c,l]) => `<button class="chip ${state.browse.comp===c?'active':''}" onclick="browseComp(${c})">${esc(l)}</button>`).join('')
+    + `<button class="chip ${state.browse.comp==='pa'?'active':''}" onclick="browsePA()">Pre-assessment</button>`;
   return `
   <div class="screen browse">
     <div class="hero">
@@ -1002,7 +1017,7 @@ state.spell = null;
 state.bests = { speed: store.get('best_speed', 0), match: store.get('best_match', 0), tf: store.get('best_tf', 0), spell: store.get('best_spell', 0) };
 let speedTimer = null, matchTimer = null;
 
-const qbPool = () => QB.filter(q => inScope(q) && state.comps.includes(q.c));
+const qbPool = () => QB.filter(q => inScope(q) && inSet(q) && state.comps.includes(q.c));
 const acrScope = () => ACR.map((e, i) => i).filter(i => state.acr.comps.includes(ACR[i].c));
 const fmtTime = ms => (ms / 1000).toFixed(1) + 's';
 const onGame = g => state.tab === 'games' && state.game === g;
@@ -1035,7 +1050,7 @@ function gameIntro(name, sub, bestTitle, best, hint, startFn, can) {
   </div>`;
 }
 function drillScopeHint() {
-  return `Uses the competencies checked on the Drill tab (${state.comps.length} selected, ${qbPool().length} questions).`;
+  return `Uses the competencies and question set chosen on the Drill tab (${state.comps.length} selected, ${qbPool().length} questions).`;
 }
 function acrScopeHint() {
   return `Uses the competencies checked in the Acronyms game (${state.acr.comps.length} selected, ${acrScope().length} acronyms).`;
