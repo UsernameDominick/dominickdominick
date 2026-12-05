@@ -225,6 +225,7 @@ const state = {
   length: store.get('length', '25'),
   shuffle: store.get('shuffle', true),
   missedOnly: false,
+  unseenOnly: false,
   extras: store.get('extras', false),
   qset: store.get('qset', 'all'),
   quiz: null,
@@ -271,7 +272,8 @@ function pool() {
     inSet(q) &&
     state.comps.includes(q.c) &&
     (state.diff === 'all' || String(q.d) === state.diff) &&
-    (!state.missedOnly || state.missed.has(q.id))
+    (!state.missedOnly || state.missed.has(q.id)) &&
+    (!state.unseenOnly || !(state.missed.has(q.id) || state.right.has(q.id)))
   );
 }
 // - claude -
@@ -299,7 +301,8 @@ function allComps(on) { state.comps = on ? [1,2,3,4,5,6,7] : []; savePrefs(); re
 function setDiff(v) { state.diff = v; savePrefs(); render(); }
 function setLength(v) { state.length = v; savePrefs(); render(); }
 function toggleShuffle() { state.shuffle = !state.shuffle; savePrefs(); render(); }
-function toggleMissed() { state.missedOnly = !state.missedOnly; render(); }
+function toggleMissed() { state.missedOnly = !state.missedOnly; if (state.missedOnly) state.unseenOnly = false; render(); }
+function toggleUnseen() { state.unseenOnly = !state.unseenOnly; if (state.unseenOnly) state.missedOnly = false; render(); }
 function toggleExtras() { state.extras = !state.extras; savePrefs(); render(); }
 function setQset(v) { state.qset = v; savePrefs(); render(); }
 
@@ -555,6 +558,10 @@ function renderHome() {
         <label class="shuffle-row">
           <input type="checkbox" ${state.missedOnly?'checked':''} onchange="toggleMissed()">
           <span>Only questions I've missed (${state.missed.size} saved)</span>
+        </label>
+        <label class="shuffle-row">
+          <input type="checkbox" ${state.unseenOnly?'checked':''} onchange="toggleUnseen()">
+          <span>Only questions I haven't done (${QB.filter(q => inScope(q) && !(state.missed.has(q.id) || state.right.has(q.id))).length} left)</span>
         </label>
         <label class="shuffle-row">
           <input type="checkbox" ${state.extras?'checked':''} onchange="toggleExtras()">
