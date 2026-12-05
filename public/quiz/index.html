@@ -231,6 +231,7 @@ const state = {
   extras: store.get('extras', false),
   qset: store.get('qset', 'all'),
   autoNext: store.get('autonext', false),
+  autoSubmit: store.get('autosubmit', false),
   quiz: null,
   surv: null,
   // - claude -
@@ -265,6 +266,7 @@ function savePrefs() {
   store.set('extras', state.extras);
   store.set('qset', state.qset);
   store.set('autonext', state.autoNext);
+  store.set('autosubmit', state.autoSubmit);
 }
 const inScope = q => state.extras || !q.x;
 // question set: every question, only the pre-assessment, or the pre-assessment plus the questions that support it
@@ -310,6 +312,7 @@ function toggleUnseen() { state.unseenOnly = !state.unseenOnly; if (state.unseen
 function toggleExtras() { state.extras = !state.extras; savePrefs(); render(); }
 function setQset(v) { state.qset = v; savePrefs(); render(); }
 function toggleAutoNext() { state.autoNext = !state.autoNext; savePrefs(); render(); }
+function toggleAutoSubmit() { state.autoSubmit = !state.autoSubmit; savePrefs(); render(); }
 
 function startDrill(list) {
   let qs = list || pool();
@@ -334,6 +337,7 @@ function pick(i) {
   const it = state.quiz.items[state.quiz.idx];
   if (it.picked !== null) return;
   it.sel = i;
+  if (state.autoSubmit) { submit(); return; }
   render();
 }
 function submit() {
@@ -381,6 +385,7 @@ function survPick(i) {
   const s = state.surv;
   if (s.cur.picked !== null) return;
   s.cur.sel = i;
+  if (state.autoSubmit) { survSubmit(); return; }
   render();
 }
 function survSubmit() {
@@ -425,6 +430,7 @@ function eggPick(i) {
   const g = eggHost().egg;
   if (g.picked !== null) return;
   g.sel = i;
+  if (state.autoSubmit) { eggAnswer(); return; }
   render();
 }
 function eggAnswer() {
@@ -567,6 +573,10 @@ function renderHome() {
         <label class="shuffle-row">
           <input type="checkbox" ${state.shuffle?'checked':''} onchange="toggleShuffle()">
           <span>Shuffle question order</span>
+        </label>
+        <label class="shuffle-row">
+          <input type="checkbox" ${state.autoSubmit?'checked':''} onchange="toggleAutoSubmit()">
+          <span>Auto-submit when I tap an answer</span>
         </label>
         <label class="shuffle-row">
           <input type="checkbox" ${state.autoNext?'checked':''} onchange="toggleAutoNext()">
@@ -849,6 +859,7 @@ function acrPick(i) {
   const it = run.items[run.idx];
   if (it.picked !== null) return;
   it.sel = i;
+  if (state.autoSubmit) { acrSubmit(); return; }
   render();
 }
 function acrSubmit() {
@@ -947,6 +958,10 @@ function renderAcrSetup() {
         <div class="btn-group">${lenBtns}</div>
       </div>
       <div class="param-checks">
+        <label class="shuffle-row">
+          <input type="checkbox" ${state.autoSubmit?'checked':''} onchange="toggleAutoSubmit()">
+          <span>Auto-submit when I tap an answer</span>
+        </label>
         <label class="shuffle-row">
           <input type="checkbox" ${a.missedOnly?'checked':''} onchange="acrToggleMissed()">
           <span>Only acronyms I've missed (${a.missed.size} saved)</span>
