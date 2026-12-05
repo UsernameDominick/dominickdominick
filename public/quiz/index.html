@@ -232,6 +232,7 @@ const state = {
   qset: store.get('qset', 'all'),
   autoNext: store.get('autonext', false),
   autoSubmit: store.get('autosubmit', false),
+  eggOn: store.get('egg', true),
   quiz: null,
   surv: null,
   // - claude -
@@ -267,6 +268,7 @@ function savePrefs() {
   store.set('qset', state.qset);
   store.set('autonext', state.autoNext);
   store.set('autosubmit', state.autoSubmit);
+  store.set('egg', state.eggOn);
 }
 const inScope = q => state.extras || !q.x;
 // question set: every question, only the pre-assessment, or the pre-assessment plus the questions that support it
@@ -313,6 +315,7 @@ function toggleExtras() { state.extras = !state.extras; savePrefs(); render(); }
 function setQset(v) { state.qset = v; savePrefs(); render(); }
 function toggleAutoNext() { state.autoNext = !state.autoNext; savePrefs(); render(); }
 function toggleAutoSubmit() { state.autoSubmit = !state.autoSubmit; savePrefs(); render(); }
+function toggleEgg() { state.eggOn = !state.eggOn; savePrefs(); render(); }
 
 function startDrill(list) {
   let qs = list || pool();
@@ -423,7 +426,7 @@ const FDA = {
   ]
 };
 const rollEgg = o => {
-  if (Math.random() < EGG_CHANCE) o.egg = { order: shuffled([0,1,2,3]), sel: null, picked: null };
+  if (state.eggOn && Math.random() < EGG_CHANCE) o.egg = { order: shuffled([0,1,2,3]), sel: null, picked: null };
 };
 const eggHost = () => state.tab === 'games' && state.game === 'survival' ? state.surv : state.quiz;
 function eggPick(i) {
@@ -593,6 +596,10 @@ function renderHome() {
         <label class="shuffle-row">
           <input type="checkbox" ${state.extras?'checked':''} onchange="toggleExtras()">
           <span>Include bonus questions from the older C724 course (${QB.filter(q => q.x).length} questions, not from the Laudon 17e book)</span>
+        </label>
+        <label class="shuffle-row">
+          <input type="checkbox" ${state.eggOn?'checked':''} onchange="toggleEgg()">
+          <span>Include the bonus question (the silly FDA one, about 1 in 100)</span>
         </label>
       </div>
     </div>
