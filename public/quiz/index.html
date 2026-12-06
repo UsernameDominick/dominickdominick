@@ -50,7 +50,8 @@ h2 { margin: 0 0 10px; font-size: 20px; }
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
 .panel-title { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--muted); margin-bottom: 10px; }
 
-.comp-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.comp-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; border-top: 1px solid var(--line); cursor: pointer; }
+.comp-row.on { background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .comp-row:first-of-type { border-top: 0; }
 .comp-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line); display: grid; place-items: center; flex: none; font-size: 14px; }
 /* - claude - */
@@ -169,9 +170,8 @@ h2 { margin: 0 0 10px; font-size: 20px; }
 .acr-row:first-child { border-top: 0; }
 .acr-row b { flex: none; min-width: 76px; color: var(--accent); }
 
-.param-group + .param-group { margin-top: 16px; }
+.param-group + .param-group, .param-checks { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .param-label { margin-bottom: 8px; color: var(--muted); font-size: 13px; font-weight: 600; }
-.param-checks { margin-top: 14px; padding-top: 4px; border-top: 1px solid var(--line); }
 .panel .shuffle-row { padding: 10px 0 0; }
 .shuffle-row input { flex: none; }
 .back-row { margin-bottom: 12px; }
@@ -232,7 +232,7 @@ const state = {
   tab: 'drill',
   comps: store.get('comps', [1,2,3,4,5,6,7]),
   diff: store.get('diff', 'all'),
-  length: store.get('length', '25'),
+  length: 'all',
   shuffle: store.get('shuffle', true),
   missedOnly: false,
   unseenOnly: false,
@@ -544,8 +544,7 @@ function renderHome() {
     const on = state.comps.includes(c);
     const s = state.stats[c];
     const acc = s && s.seen ? pct(s.right, s.seen) : null;
-    return `<div class="comp-row" onclick="toggleComp(${c})">
-      <div class="comp-check ${on ? 'on' : ''}">${on ? '✓' : ''}</div>
+    return `<div class="comp-row${on ? ' on' : ''}" role="checkbox" aria-checked="${on}" tabindex="0" onclick="toggleComp(${c})" onkeydown="if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); toggleComp(${c}); }">
       <div class="comp-name"><span class="comp-num">${c}</span> ${esc(COMPS[c])}<div class="b-hint">${SECTION_CH[c]}</div></div>
       <div class="comp-count">${counts[c] || 0}</div>
       <div class="comp-acc" style="color:${acc === null ? 'var(--muted)' : accColor(acc)}">${acc === null ? '—' : acc + '%'}</div>
@@ -554,7 +553,6 @@ function renderHome() {
   const nPA = QB.filter(q => q.pa).length, nPAR = QB.filter(q => (q.pa || q.pr) && inScope(q)).length;
   const setBtns = checkGroup([['all','all questions'],['pa',`pa (${nPA})`],['par',`pa + related (${nPAR})`]], state.qset, 'setQset');
   const diffBtns = checkGroup([['all','all'],['1','standard'],['2','scenario / hard']], state.diff, 'setDiff');
-  const lengthBtns = checkGroup([['10','10'],['25','25'],['50','50'],['all','all']], state.length, 'setLength');
   const resume = state.quiz && state.quiz.paused && !state.quiz.done
     ? `<button class="secondary resume" onclick="resumeDrill()">Resume session (${state.quiz.idx + 1}/${state.quiz.items.length})</button>` : '';
   const sessionN = state.length === 'all' ? p.length : Math.min(p.length, Number(state.length));
@@ -569,13 +567,11 @@ function renderHome() {
     </div>
 
     <div class="panel">
-      <div class="panel-title">COMPETENCIES &nbsp;·&nbsp; QUESTIONS &nbsp;·&nbsp; YOUR ACCURACY</div>
       ${compRows}
       <div class="mini-links"><button onclick="allComps(true)">Select all</button><button onclick="allComps(false)">Clear</button></div>
     </div>
 
     <div class="panel">
-      <div class="panel-title">PARAMETERS</div>
       <div class="param-group">
         <div class="param-label">Question set</div>
         ${setBtns}
@@ -584,11 +580,8 @@ function renderHome() {
         <div class="param-label">Difficulty</div>
         ${diffBtns}
       </div>
-      <div class="param-group">
-        <div class="param-label">Session length</div>
-        ${lengthBtns}
-      </div>
       <div class="param-checks">
+        <div class="param-label">Options</div>
         <label class="shuffle-row">
           <input type="checkbox" ${state.shuffle?'checked':''} onchange="toggleShuffle()">
           <span>Shuffle question order</span>
