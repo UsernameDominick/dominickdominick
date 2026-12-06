@@ -235,8 +235,8 @@ const state = {
   diff: store.get('diff', 'all'),
   length: 'all',
   shuffle: store.get('shuffle', true),
-  missedOnly: false,
-  unseenOnly: false,
+  missedOnly: store.get('missedonly', false),
+  unseenOnly: store.get('unseenonly', false),
   extras: false,
   qset: store.get('qset', 'all'),
   autoNext: store.get('autonext', false),
@@ -280,6 +280,8 @@ function savePrefs() {
   store.set('autosubmit', state.autoSubmit);
   store.set('egg', state.eggOn);
   store.set('sourcebar', state.sourceBar);
+  store.set('missedonly', state.missedOnly);
+  store.set('unseenonly', state.unseenOnly);
 }
 const inScope = q => state.extras || !q.x;
 // question set: every question, only the pre-assessment, or the pre-assessment plus the questions that support it
@@ -320,8 +322,8 @@ function allComps(on) { state.comps = on ? [1,2,3,4,5,6,7] : []; savePrefs(); re
 function setDiff(v) { state.diff = v; savePrefs(); render(); }
 function setLength(v) { state.length = v; savePrefs(); render(); }
 function toggleShuffle() { state.shuffle = !state.shuffle; savePrefs(); render(); }
-function toggleMissed() { state.missedOnly = !state.missedOnly; if (state.missedOnly) state.unseenOnly = false; render(); }
-function toggleUnseen() { state.unseenOnly = !state.unseenOnly; if (state.unseenOnly) state.missedOnly = false; render(); }
+function toggleMissed() { state.missedOnly = !state.missedOnly; if (state.missedOnly) state.unseenOnly = false; savePrefs(); render(); }
+function toggleUnseen() { state.unseenOnly = !state.unseenOnly; if (state.unseenOnly) state.missedOnly = false; savePrefs(); render(); }
 // a pick-one group drawn as checkboxes: ticking one unticks the others, and the ticked one stays ticked
 function checkGroup(options, current, fn) {
   return `<div class="check-group">${options.map(([v, l]) => `<label class="shuffle-row"><input type="checkbox" ${current === v ? 'checked' : ''} onchange="${fn}('${v}')"><span>${l}</span></label>`).join('')}</div>`;
@@ -812,7 +814,7 @@ state.acr = {
   dir: store.get('acr_dir', 'af'),
   comps: store.get('acr_comps', [1,2,3,4,5,6,7]),
   length: store.get('acr_length', '25'),
-  missedOnly: false,
+  missedOnly: store.get('acr_missedonly', false),
   missed: new Set(store.get('acr_missed', []).filter(id => ACR_IDS.has(id))),
   run: null,
   showList: false,
@@ -823,6 +825,7 @@ function acrSavePrefs() {
   store.set('acr_dir', state.acr.dir);
   store.set('acr_comps', state.acr.comps);
   store.set('acr_length', state.acr.length);
+  store.set('acr_missedonly', state.acr.missedOnly);
 }
 function acrPool() {
   const a = state.acr;
@@ -836,7 +839,7 @@ function acrToggleComp(c) {
 }
 function acrAllComps(on) { state.acr.comps = on ? [1,2,3,4,5,6,7] : []; acrSavePrefs(); render(); }
 function acrSetLength(v) { state.acr.length = v; acrSavePrefs(); render(); }
-function acrToggleMissed() { state.acr.missedOnly = !state.acr.missedOnly; render(); }
+function acrToggleMissed() { state.acr.missedOnly = !state.acr.missedOnly; acrSavePrefs(); render(); }
 function acrToggleList() { state.acr.showList = !state.acr.showList; render(); }
 function acrListText(v) {
   state.acr.text = v;
