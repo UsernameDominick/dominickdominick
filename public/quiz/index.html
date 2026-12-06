@@ -200,6 +200,7 @@ h2 { margin: 0 0 10px; font-size: 20px; }
 .check-group { display: flex; flex-direction: column; }
 .comps .shuffle-row { align-items: center; padding: 9px 12px 0; }
 .comps .param-label { margin-left: 12px; }
+.params { margin-bottom: 14px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -571,7 +572,7 @@ function renderHome() {
       ${compRows}
     </div>
 
-    <div class="comps">
+    <div class="comps params">
       <div class="param-group">
         <div class="param-label">Question set</div>
         ${setBtns}
