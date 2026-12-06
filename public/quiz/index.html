@@ -50,9 +50,12 @@ h2 { margin: 0 0 10px; font-size: 20px; }
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
 .panel-title { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--muted); margin-bottom: 10px; }
 
-.comp-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; border-top: 1px solid var(--line); cursor: pointer; }
-.comp-row.on { background: color-mix(in srgb, var(--accent) 18%, transparent); }
-.comp-row:first-of-type { border-top: 0; }
+.comps { margin-bottom: 12px; }
+.comp-row { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; cursor: pointer; }
+.comp-row + .comp-row { margin-top: 10px; }
+.comp-row + .comp-row::before { content: ''; position: absolute; left: 0; right: 0; top: -5px; height: 1px; background: var(--line); }
+.comp-row.on { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.comp-row.on .b-hint, .comp-row.on .comp-count, .comp-row.on .comp-num { color: var(--text); }
 .comp-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line); display: grid; place-items: center; flex: none; font-size: 14px; }
 /* - claude - */
 .comp-check.on { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
@@ -566,9 +569,8 @@ function renderHome() {
       <!-- - end claude - -->
     </div>
 
-    <div class="panel">
+    <div class="comps">
       ${compRows}
-      <div class="mini-links"><button onclick="allComps(true)">Select all</button><button onclick="allComps(false)">Clear</button></div>
     </div>
 
     <div class="panel">
