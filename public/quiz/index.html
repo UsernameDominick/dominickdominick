@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>c724 drill</title>
+<title>C724 Drill</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" media="print" onload="this.media='all'">
@@ -195,12 +195,9 @@ h2 { margin: 0 0 10px; font-size: 20px; }
 .tf-claim { margin: 0 0 14px; padding: 13px 14px; border: 1.5px dashed var(--line); border-radius: 12px; font-size: 16px; font-weight: 600; }
 .tf-row { display: flex; gap: 10px; }
 .tf-row .choice { align-items: center; justify-content: center; font-weight: 700; }
-.spell-input { text-transform: lowercase; font-size: 22px; font-weight: 700; letter-spacing: .06em; }
+.spell-input { text-transform: uppercase; font-size: 22px; font-weight: 700; letter-spacing: .06em; }
 
 .check-group { display: flex; flex-direction: column; }
-body, button, input::placeholder { text-transform: lowercase; }
-.q-text, .choice, .explain, .b-q, .b-ans, .missed-item, .acr-big, .acr-row, .tile, .tf-claim { text-transform: none; }
-.explain b, .choice .letter, .missed-item .p, .missed-item .a { text-transform: lowercase; }
 </style>
 </head>
 <body>
@@ -553,8 +550,8 @@ function renderHome() {
     </div>`;
   }).join('');
   const nPA = QB.filter(q => q.pa).length, nPAR = QB.filter(q => (q.pa || q.pr) && inScope(q)).length;
-  const setBtns = checkGroup([['all','all questions'],['pa',`pa (${nPA})`],['par',`pa + related (${nPAR})`]], state.qset, 'setQset');
-  const diffBtns = checkGroup([['all','all'],['1','standard'],['2','scenario / hard']], state.diff, 'setDiff');
+  const setBtns = checkGroup([['all','All questions'],['pa',`PA (${nPA})`],['par',`PA + related (${nPAR})`]], state.qset, 'setQset');
+  const diffBtns = checkGroup([['all','All'],['1','Standard'],['2','Scenario / hard']], state.diff, 'setDiff');
   const resume = state.quiz && state.quiz.paused && !state.quiz.done
     ? `<button class="secondary resume" onclick="resumeDrill()">Resume session (${state.quiz.idx + 1}/${state.quiz.items.length})</button>` : '';
   const sessionN = state.length === 'all' ? p.length : Math.min(p.length, Number(state.length));
@@ -605,11 +602,11 @@ function renderHome() {
         </label>
         <label class="shuffle-row">
           <input type="checkbox" ${state.eggOn?'checked':''} onchange="toggleEgg()">
-          <span>include bonus questions</span>
+          <span>Include bonus questions</span>
         </label>
         <label class="shuffle-row">
           <input type="checkbox" ${state.sourceBar?'checked':''} onchange="toggleSourceBar()">
-          <span>include source bar</span>
+          <span>Include source bar</span>
         </label>
       </div>
     </div>
@@ -945,8 +942,8 @@ function renderAcrSetup() {
       <div class="comp-count">${counts[c] || 0}</div>
     </div>`;
   }).join('');
-  const dirBtns = checkGroup([['af','acronym → meaning'],['fa','meaning → acronym'],['mix','mixed']], a.dir, 'acrSetDir');
-  const lenBtns = checkGroup([['10','10'],['25','25'],['50','50'],['all','all']], a.length, 'acrSetLength');
+  const dirBtns = checkGroup([['af','Acronym → meaning'],['fa','Meaning → acronym'],['mix','Mixed']], a.dir, 'acrSetDir');
+  const lenBtns = checkGroup([['10','10'],['25','25'],['50','50'],['all','All']], a.length, 'acrSetLength');
   const resume = a.run && a.run.paused && !a.run.done
     ? `<button class="secondary resume" onclick="acrResume()">Resume session (${a.run.idx + 1}/${a.run.items.length})</button>` : '';
   return `
@@ -981,7 +978,7 @@ function renderAcrSetup() {
         </label>
         <label class="shuffle-row">
           <input type="checkbox" ${state.sourceBar?'checked':''} onchange="toggleSourceBar()">
-          <span>include source bar</span>
+          <span>Include source bar</span>
         </label>
         <label class="shuffle-row">
           <input type="checkbox" ${a.missedOnly?'checked':''} onchange="acrToggleMissed()">
