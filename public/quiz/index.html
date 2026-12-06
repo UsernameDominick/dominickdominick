@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>C724 Drill: Information Systems Management</title>
+<title>c724 drill</title>
 <meta name="description" content="practice quiz for wgu c724, information systems management.">
 <style>
 /* - claude - */
@@ -190,8 +190,12 @@ h2 { margin: 0 0 10px; font-size: 20px; }
 .tf-claim { margin: 0 0 14px; padding: 13px 14px; border: 1.5px dashed var(--line); border-radius: 12px; font-size: 16px; font-weight: 600; }
 .tf-row { display: flex; gap: 10px; }
 .tf-row .choice { align-items: center; justify-content: center; font-weight: 700; }
-.spell-input { text-transform: uppercase; font-size: 22px; font-weight: 700; letter-spacing: .06em; }
+.spell-input { text-transform: lowercase; font-size: 22px; font-weight: 700; letter-spacing: .06em; }
 
+.check-group { display: flex; flex-direction: column; }
+body, button, input::placeholder { text-transform: lowercase; }
+.q-text, .choice, .explain, .b-q, .b-ans, .missed-item, .acr-big, .acr-row, .tile, .tf-claim { text-transform: none; }
+.explain b, .choice .letter, .missed-item .p, .missed-item .a { text-transform: lowercase; }
 </style>
 </head>
 <body>
@@ -228,11 +232,12 @@ const state = {
   shuffle: store.get('shuffle', true),
   missedOnly: false,
   unseenOnly: false,
-  extras: store.get('extras', false),
+  extras: false,
   qset: store.get('qset', 'all'),
   autoNext: store.get('autonext', false),
   autoSubmit: store.get('autosubmit', false),
   eggOn: store.get('egg', true),
+  sourceBar: store.get('sourcebar', true),
   quiz: null,
   surv: null,
   // - claude -
@@ -269,6 +274,7 @@ function savePrefs() {
   store.set('autonext', state.autoNext);
   store.set('autosubmit', state.autoSubmit);
   store.set('egg', state.eggOn);
+  store.set('sourcebar', state.sourceBar);
 }
 const inScope = q => state.extras || !q.x;
 // question set: every question, only the pre-assessment, or the pre-assessment plus the questions that support it
@@ -311,11 +317,16 @@ function setLength(v) { state.length = v; savePrefs(); render(); }
 function toggleShuffle() { state.shuffle = !state.shuffle; savePrefs(); render(); }
 function toggleMissed() { state.missedOnly = !state.missedOnly; if (state.missedOnly) state.unseenOnly = false; render(); }
 function toggleUnseen() { state.unseenOnly = !state.unseenOnly; if (state.unseenOnly) state.missedOnly = false; render(); }
+// a pick-one group drawn as checkboxes: ticking one unticks the others, and the ticked one stays ticked
+function checkGroup(options, current, fn) {
+  return `<div class="check-group">${options.map(([v, l]) => `<label class="shuffle-row"><input type="checkbox" ${current === v ? 'checked' : ''} onchange="${fn}('${v}')"><span>${l}</span></label>`).join('')}</div>`;
+}
 function toggleExtras() { state.extras = !state.extras; savePrefs(); render(); }
 function setQset(v) { state.qset = v; savePrefs(); render(); }
 function toggleAutoNext() { state.autoNext = !state.autoNext; savePrefs(); render(); }
 function toggleAutoSubmit() { state.autoSubmit = !state.autoSubmit; savePrefs(); render(); }
 function toggleEgg() { state.eggOn = !state.eggOn; savePrefs(); render(); }
+function toggleSourceBar() { state.sourceBar = !state.sourceBar; savePrefs(); render(); }
 
 function startDrill(list) {
   let qs = list || pool();
@@ -458,7 +469,7 @@ function renderEgg(o) {
   return `
   <div class="screen quiz">
     <div class="topbar"><span class="counter">Bonus question</span></div>
-    <div class="tag-row"><span class="tag hard">SPECIAL QUESTION</span></div>
+    ${state.sourceBar ? '<div class="tag-row"><span class="tag hard">SPECIAL QUESTION</span></div>' : ''}
     <p class="q-text">${esc(FDA.q)}</p>
     ${body}
   </div>`;
@@ -517,7 +528,8 @@ function explainHtml(it) {
   return `<div class="explain ${ok ? 'ok' : 'no'}"><b>${ok ? 'CORRECT' : 'NOT QUITE: ' + esc(q.o[0])}</b>${esc(q.e)}</div>`;
 }
 
-function tagsHtml(q) {
+function tagsHtml(q, always) {
+  if (!always && !state.sourceBar) return '';
   return `<div class="tag-row"><span class="tag">C${q.c} · ${esc(SHORT[q.c])}</span><span class="tag">${esc(q.t)}</span>${q.pa ? '<span class="tag pa">PRE-ASSESSMENT</span>' : q.pr ? '<span class="tag pa">PA RELATED</span>' : ''}${q.old ? '<span class="tag hard">OLDER COURSE · BONUS</span>' : `<span class="tag">Laudon ch. ${q.ch}</span>`}${q.ng ? '<span class="tag">NOT IN STUDY GUIDE</span>' : ''}${q.d === 2 ? '<span class="tag hard">SCENARIO / HARD</span>' : ''}</div>`;
 }
 
@@ -536,9 +548,9 @@ function renderHome() {
     </div>`;
   }).join('');
   const nPA = QB.filter(q => q.pa).length, nPAR = QB.filter(q => (q.pa || q.pr) && inScope(q)).length;
-  const setBtns = [['all','All questions'],['pa',`Pre-assessment (${nPA})`],['par',`PA + related (${nPAR})`]].map(([v,l]) => `<button class="opt-btn ${state.qset===v?'active':''}" onclick="setQset('${v}')">${l}</button>`).join('');
-  const diffBtns = [['all','All'],['1','Standard'],['2','Scenario / Hard']].map(([v,l]) => `<button class="opt-btn ${state.diff===v?'active':''}" onclick="setDiff('${v}')">${l}</button>`).join('');
-  const lengthBtns = [['10','10'],['25','25'],['50','50'],['all','All']].map(([v,l]) => `<button class="opt-btn ${state.length===v?'active':''}" onclick="setLength('${v}')">${l}</button>`).join('');
+  const setBtns = checkGroup([['all','all questions'],['pa',`pa (${nPA})`],['par',`pa + related (${nPAR})`]], state.qset, 'setQset');
+  const diffBtns = checkGroup([['all','all'],['1','standard'],['2','scenario / hard']], state.diff, 'setDiff');
+  const lengthBtns = checkGroup([['10','10'],['25','25'],['50','50'],['all','all']], state.length, 'setLength');
   const resume = state.quiz && state.quiz.paused && !state.quiz.done
     ? `<button class="secondary resume" onclick="resumeDrill()">Resume session (${state.quiz.idx + 1}/${state.quiz.items.length})</button>` : '';
   const sessionN = state.length === 'all' ? p.length : Math.min(p.length, Number(state.length));
@@ -562,15 +574,15 @@ function renderHome() {
       <div class="panel-title">PARAMETERS</div>
       <div class="param-group">
         <div class="param-label">Question set</div>
-        <div class="btn-group">${setBtns}</div>
+        ${setBtns}
       </div>
       <div class="param-group">
         <div class="param-label">Difficulty</div>
-        <div class="btn-group">${diffBtns}</div>
+        ${diffBtns}
       </div>
       <div class="param-group">
         <div class="param-label">Session length</div>
-        <div class="btn-group">${lengthBtns}</div>
+        ${lengthBtns}
       </div>
       <div class="param-checks">
         <label class="shuffle-row">
@@ -594,12 +606,12 @@ function renderHome() {
           <span>Only questions I haven't done (${QB.filter(q => inScope(q) && !(state.missed.has(q.id) || state.right.has(q.id))).length} left)</span>
         </label>
         <label class="shuffle-row">
-          <input type="checkbox" ${state.extras?'checked':''} onchange="toggleExtras()">
-          <span>Include bonus questions from the older C724 course (${QB.filter(q => q.x).length} questions, not from the Laudon 17e book)</span>
+          <input type="checkbox" ${state.eggOn?'checked':''} onchange="toggleEgg()">
+          <span>include bonus questions</span>
         </label>
         <label class="shuffle-row">
-          <input type="checkbox" ${state.eggOn?'checked':''} onchange="toggleEgg()">
-          <span>Include the bonus question (the silly FDA one, about 1 in 100)</span>
+          <input type="checkbox" ${state.sourceBar?'checked':''} onchange="toggleSourceBar()">
+          <span>include source bar</span>
         </label>
       </div>
     </div>
@@ -754,7 +766,7 @@ function browseListHtml() {
     // - claude -
     const st = statusOf(q.id);
     return `<div class="b-card${st === 'new' ? '' : ' is-' + st}" onclick="toggleOpen('${q.id}')">
-      ${tagsHtml(q)}
+      ${tagsHtml(q, true)}
       <div class="b-q">${esc(q.q)}</div>
       ${open
         ? `<div class="b-ans"><div class="a">✓ ${esc(q.o[0])}</div><div style="margin-bottom:8px">${esc(q.e)}</div>${q.o.slice(1).map((o, k) => `<div class="w"><b>✗ ${esc(o)}</b><br>${esc(q.w[k])}</div>`).join('')}</div>`
@@ -935,8 +947,8 @@ function renderAcrSetup() {
       <div class="comp-count">${counts[c] || 0}</div>
     </div>`;
   }).join('');
-  const dirBtns = [['af','Acronym → meaning'],['fa','Meaning → acronym'],['mix','Mixed']].map(([v,l]) => `<button class="opt-btn ${a.dir===v?'active':''}" onclick="acrSetDir('${v}')">${l}</button>`).join('');
-  const lenBtns = [['10','10'],['25','25'],['50','50'],['all','All']].map(([v,l]) => `<button class="opt-btn ${a.length===v?'active':''}" onclick="acrSetLength('${v}')">${l}</button>`).join('');
+  const dirBtns = checkGroup([['af','acronym → meaning'],['fa','meaning → acronym'],['mix','mixed']], a.dir, 'acrSetDir');
+  const lenBtns = checkGroup([['10','10'],['25','25'],['50','50'],['all','all']], a.length, 'acrSetLength');
   const resume = a.run && a.run.paused && !a.run.done
     ? `<button class="secondary resume" onclick="acrResume()">Resume session (${a.run.idx + 1}/${a.run.items.length})</button>` : '';
   return `
@@ -958,16 +970,20 @@ function renderAcrSetup() {
       <div class="panel-title">PARAMETERS</div>
       <div class="param-group">
         <div class="param-label">Direction</div>
-        <div class="btn-group">${dirBtns}</div>
+        ${dirBtns}
       </div>
       <div class="param-group">
         <div class="param-label">Session length</div>
-        <div class="btn-group">${lenBtns}</div>
+        ${lenBtns}
       </div>
       <div class="param-checks">
         <label class="shuffle-row">
           <input type="checkbox" ${state.autoSubmit?'checked':''} onchange="toggleAutoSubmit()">
           <span>Auto-submit when I tap an answer</span>
+        </label>
+        <label class="shuffle-row">
+          <input type="checkbox" ${state.sourceBar?'checked':''} onchange="toggleSourceBar()">
+          <span>include source bar</span>
         </label>
         <label class="shuffle-row">
           <input type="checkbox" ${a.missedOnly?'checked':''} onchange="acrToggleMissed()">
@@ -1002,7 +1018,7 @@ function renderAcrQuiz() {
       <button class="icon-btn sym" aria-label="Previous question" ${run.idx === 0 ? 'disabled style="opacity:.3"' : ''} onclick="acrPrev()">‹</button>
     </div>
     <div class="progress"><div style="width:${pct(run.idx + (it.picked !== null ? 1 : 0), run.items.length)}%"></div></div>
-    <div class="tag-row"><span class="tag">C${e.c} · ${esc(SHORT[e.c])}</span><span class="tag">${it.dir === 'af' ? 'ACRONYM → MEANING' : 'MEANING → ACRONYM'}</span></div>
+    ${state.sourceBar ? `<div class="tag-row"><span class="tag">C${e.c} · ${esc(SHORT[e.c])}</span><span class="tag">${it.dir === 'af' ? 'ACRONYM → MEANING' : 'MEANING → ACRONYM'}</span></div>` : ''}
     ${it.dir === 'af'
       ? `<p class="acr-ask">What does this stand for?</p><p class="acr-big">${esc(e.a)}</p>`
       : `<p class="acr-ask">Which acronym is this?</p><p class="q-text">${esc(e.f)}</p>`}
@@ -1564,7 +1580,7 @@ function renderSpell() {
       <span></span>
     </div>
     <div class="progress"><div style="width:${pct(s.idx + (it.ok !== null ? 1 : 0), s.items.length)}%"></div></div>
-    <div class="tag-row"><span class="tag">C${e.c} · ${esc(SHORT[e.c])}</span></div>
+    ${state.sourceBar ? `<div class="tag-row"><span class="tag">C${e.c} · ${esc(SHORT[e.c])}</span></div>` : ''}
     <p class="acr-ask">Type the acronym for</p>
     <p class="q-text">${esc(e.f)}</p>
     ${it.ok === null ? `
