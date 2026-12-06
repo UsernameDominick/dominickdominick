@@ -54,8 +54,6 @@ h2 { margin: 0 0 10px; font-size: 20px; }
 .comp-row { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; cursor: pointer; }
 .comp-row + .comp-row { margin-top: 10px; }
 .comp-row + .comp-row::before { content: ''; position: absolute; left: 0; right: 0; top: -5px; height: 1px; background: var(--line); }
-.comp-row.on { background: color-mix(in srgb, var(--accent) 16%, transparent); }
-.comp-row.on .b-hint, .comp-row.on .comp-count, .comp-row.on .comp-num { color: var(--text); }
 .comp-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line); display: grid; place-items: center; flex: none; font-size: 14px; }
 /* - claude - */
 .comp-check.on { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
@@ -547,7 +545,8 @@ function renderHome() {
     const on = state.comps.includes(c);
     const s = state.stats[c];
     const acc = s && s.seen ? pct(s.right, s.seen) : null;
-    return `<div class="comp-row${on ? ' on' : ''}" role="checkbox" aria-checked="${on}" tabindex="0" onclick="toggleComp(${c})" onkeydown="if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); toggleComp(${c}); }">
+    return `<div class="comp-row" role="checkbox" aria-checked="${on}" tabindex="0" onclick="toggleComp(${c})" onkeydown="if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); toggleComp(${c}); }">
+      <div class="comp-check ${on ? 'on' : ''}">${on ? '✓' : ''}</div>
       <div class="comp-name"><span class="comp-num">${c}</span> ${esc(COMPS[c])}<div class="b-hint">${SECTION_CH[c]}</div></div>
       <div class="comp-count">${counts[c] || 0}</div>
       <div class="comp-acc" style="color:${acc === null ? 'var(--muted)' : accColor(acc)}">${acc === null ? '—' : acc + '%'}</div>
