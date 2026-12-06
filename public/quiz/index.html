@@ -198,6 +198,8 @@ h2 { margin: 0 0 10px; font-size: 20px; }
 .spell-input { text-transform: uppercase; font-size: 22px; font-weight: 700; letter-spacing: .06em; }
 
 .check-group { display: flex; flex-direction: column; }
+.comps .shuffle-row { align-items: center; padding: 9px 12px 0; }
+.comps .param-label { margin-left: 12px; }
 </style>
 </head>
 <body>
@@ -569,7 +571,7 @@ function renderHome() {
       ${compRows}
     </div>
 
-    <div class="panel">
+    <div class="comps">
       <div class="param-group">
         <div class="param-label">Question set</div>
         ${setBtns}
