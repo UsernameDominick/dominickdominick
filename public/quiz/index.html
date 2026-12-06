@@ -695,11 +695,7 @@ function renderSurvival() {
         <h1>Survival</h1>
         <p class="sub">Random questions from your selected competencies. 3 lives. See how long a streak you can build.</p>
       </div>
-      <div class="panel">
-        <div class="panel-title">BEST STREAK</div>
-        <div class="score-big" style="font-size:44px">${state.best}</div>
-        <div class="b-hint">Uses the competencies and question set chosen on the Drill tab (${state.comps.length} selected, ${n} questions). Includes all difficulty levels.</div>
-      </div>
+      ${introBlock('BEST STREAK', state.best, `Uses the competencies and question set chosen on the Drill tab (${state.comps.length} selected, ${n} questions). Includes all difficulty levels.`, optionsGroup([optRow(state.autoSubmit, 'toggleAutoSubmit', 'Auto-submit when I tap an answer'), optRow(state.eggOn, 'toggleEgg', 'Include bonus questions'), optRow(state.sourceBar, 'toggleSourceBar', 'Include source bar')]))}
       <button class="primary" ${n ? '' : 'disabled'} onclick="startSurvival()">Start</button>
     </div>`;
   }
@@ -942,7 +938,7 @@ function renderAcrSetup() {
   const counts = {}; ACR.forEach(e => { counts[e.c] = (counts[e.c] || 0) + 1; });
   const rows = Object.keys(COMPS).map(Number).map(c => {
     const on = a.comps.includes(c);
-    return `<div class="comp-row" onclick="acrToggleComp(${c})">
+    return `<div class="comp-row" role="checkbox" aria-checked="${on}" tabindex="0" onclick="acrToggleComp(${c})" onkeydown="if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); acrToggleComp(${c}); }">
       <div class="comp-check ${on ? 'on' : ''}">${on ? '✓' : ''}</div>
       <div class="comp-name"><span class="comp-num">${c}</span> ${esc(COMPS[c])}</div>
       <div class="comp-count">${counts[c] || 0}</div>
@@ -961,14 +957,11 @@ function renderAcrSetup() {
       <p class="sub">${ACR.length} acronyms from the course, like CRM, TPS and ESS. See one and pick what it stands for, or the other way round.</p>
     </div>
 
-    <div class="panel">
-      <div class="panel-title">COMPETENCIES &nbsp;·&nbsp; ACRONYMS</div>
+    <div class="comps">
       ${rows}
-      <div class="mini-links"><button onclick="acrAllComps(true)">Select all</button><button onclick="acrAllComps(false)">Clear</button></div>
     </div>
 
-    <div class="panel">
-      <div class="panel-title">PARAMETERS</div>
+    <div class="comps params">
       <div class="param-group">
         <div class="param-label">Direction</div>
         ${dirBtns}
@@ -978,6 +971,7 @@ function renderAcrSetup() {
         ${lenBtns}
       </div>
       <div class="param-checks">
+        <div class="param-label">Options</div>
         <label class="shuffle-row">
           <input type="checkbox" ${state.autoSubmit?'checked':''} onchange="toggleAutoSubmit()">
           <span>Auto-submit when I tap an answer</span>
@@ -1098,6 +1092,20 @@ function setBest(k, v) { state.bests[k] = v; store.set('best_' + k, v); }
 function openGame(g) { state.game = g; render(); window.scrollTo(0, 0); }
 function gamesHome() { state.game = null; render(); window.scrollTo(0, 0); }
 function backBtn() { return '<div class="back-row"><button class="icon-btn" onclick="gamesHome()">‹ Games</button></div>'; }
+const optRow = (on, fn, label) => `<label class="shuffle-row"><input type="checkbox" ${on ? 'checked' : ''} onchange="${fn}()"><span>${label}</span></label>`;
+const optionsGroup = rows => rows.length ? `<div class="param-checks"><div class="param-label">Options</div>${rows.join('')}</div>` : '';
+// the start screen of a game: the best score, then the options, with lines between, no box
+function introBlock(bestTitle, best, hint, optsHtml) {
+  const title = bestTitle.charAt(0) + bestTitle.slice(1).toLowerCase();
+  return `<div class="comps params">
+      <div class="param-group">
+        <div class="param-label">${title}</div>
+        <div class="score-big" style="font-size:44px;margin-left:12px">${best}</div>
+        <div class="b-hint" style="margin-left:12px">${hint}</div>
+      </div>
+      ${optsHtml}
+    </div>`;
+}
 function gameIntro(name, sub, bestTitle, best, hint, startFn, can) {
   return `
   <div class="screen">
@@ -1107,11 +1115,7 @@ function gameIntro(name, sub, bestTitle, best, hint, startFn, can) {
       <h1>${name}</h1>
       <p class="sub">${sub}</p>
     </div>
-    <div class="panel">
-      <div class="panel-title">${bestTitle}</div>
-      <div class="score-big" style="font-size:44px">${best}</div>
-      <div class="b-hint">${hint}</div>
-    </div>
+    ${introBlock(bestTitle, best, hint, optionsGroup(startFn === 'matchStart' ? [] : [optRow(state.sourceBar, 'toggleSourceBar', 'Include source bar')]))}
     <button class="primary" ${can ? '' : 'disabled'} onclick="${startFn}()">Start</button>
   </div>`;
 }
