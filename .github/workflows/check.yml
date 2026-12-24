@@ -18,10 +18,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Get the code
-        run: |
-          git init -q .
-          git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}" "${GITHUB_SHA}"
-          git checkout -q FETCH_HEAD
+        uses: actions/checkout@v4
       - name: Validate HTML
         run: |
           npm install --no-save --no-package-lock vnu-jar
@@ -51,10 +48,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Get the code
-        run: |
-          git init -q .
-          git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}" "${GITHUB_SHA}"
-          git checkout -q FETCH_HEAD
+        uses: actions/checkout@v4
       - name: Check local links
         run: |
           python3 - <<'EOF'
@@ -104,10 +98,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Get the code
-        run: |
-          git init -q .
-          git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}" "${GITHUB_SHA}"
-          git checkout -q FETCH_HEAD
+        uses: actions/checkout@v4
       - name: Run axe on every page at phone and desktop widths
         run: |
           npm install --no-save --no-package-lock playwright @axe-core/playwright
@@ -149,10 +140,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Get the code
-        run: |
-          git init -q .
-          git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}" "${GITHUB_SHA}"
-          git checkout -q FETCH_HEAD
+        uses: actions/checkout@v4
       - name: Load every page at phone, tablet and desktop widths
         run: |
           npm install --no-save --no-package-lock playwright
@@ -208,10 +196,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Get the code
-        run: |
-          git init -q .
-          git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}" "${GITHUB_SHA}"
-          git checkout -q FETCH_HEAD
+        uses: actions/checkout@v4
       - name: Take a full-page picture of every page at phone, tablet and desktop widths
         run: |
           npm install --no-save --no-package-lock playwright
@@ -251,10 +236,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Get the code
-        run: |
-          git init -q .
-          git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}" "${GITHUB_SHA}"
-          git checkout -q FETCH_HEAD
+        uses: actions/checkout@v4
       - name: Score every page except 404 (90 or more in each category)
         run: |
           cat > lighthouserc.json <<'EOF'
@@ -301,10 +283,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Get the code
-        run: |
-          git init -q .
-          git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}" "${GITHUB_SHA}"
-          git checkout -q FETCH_HEAD
+        uses: actions/checkout@v4
       - name: Install the checkers
         run: |
           npm install --no-save --no-package-lock eslint @eslint/js globals stylelint stylelint-config-recommended
@@ -356,10 +335,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Get the code
-        run: |
-          git init -q .
-          git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}" "${GITHUB_SHA}"
-          git checkout -q FETCH_HEAD
+        uses: actions/checkout@v4
       - name: Every image is under 300 KB
         run: |
           big=$(find public -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.avif' -o -iname '*.gif' -o -iname '*.svg' \) -size +300k)
@@ -375,10 +351,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Get the code
-        run: |
-          git init -q .
-          git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}" "${GITHUB_SHA}"
-          git checkout -q FETCH_HEAD
+        uses: actions/checkout@v4
       - name: Check spelling
         run: |
           dirs="public"

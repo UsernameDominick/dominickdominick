@@ -18,10 +18,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Get the code
-        run: |
-          git init -q .
-          git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}" "${GITHUB_SHA}"
-          git checkout -q FETCH_HEAD
+        uses: actions/checkout@v4
       - name: Wait for the deploy, then check every page and file
         env:
           GITHUB_TOKEN: ${{ github.token }}
