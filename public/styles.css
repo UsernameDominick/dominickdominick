@@ -385,7 +385,7 @@ body {
   color: var(--muted-text-color);
 }
 
-/* project cards in a wrapped row: each card runs the full width, an image carousel on the left, the information on the right */
+/* project cards in a wrapped row: each card runs the full width */
 .cardRow {
   display: flex;
   flex-wrap: wrap;
@@ -438,117 +438,9 @@ body {
   line-height: 1.5rem;
 }
 
-/* ===== image carousel ===== */
-.carousel {
-  position: relative;
-  display: flex;
-  align-items: center;
-  flex: 0 0 60%;
-  min-width: 0;
-  border-right: 1px solid var(--line-color);
-  background-color: var(--background-color);
-}
-
-.carouselTrack {
-  display: flex;
-  width: 100%;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-.carouselTrack::-webkit-scrollbar {
-  display: none;
-}
-
-.carouselTrack:focus-visible {
-  outline: 2px solid var(--accent-color);
-  outline-offset: -2px;
-}
-
-.carouselSlide {
-  flex: 0 0 100%;
-  scroll-snap-align: start;
-}
-
-.carouselSlide img {
-  width: 100%;
-  height: auto;
-}
-
-/* the buttons and the counter only show once carousel.js has run; without it the images still swipe and scroll */
-.carouselButton,
-.carouselCount {
-  display: none;
-}
-
-.carousel.ready .carouselButton {
-  position: absolute;
-  top: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  transform: translateY(-50%);
-  background-color: rgba(22, 24, 29, 0.78);
-  border: 1px solid var(--line-color);
-  color: var(--text-color);
-}
-
-.carouselPrev {
-  left: 0.75rem;
-}
-
-.carouselNext {
-  right: 0.75rem;
-}
-
-.carousel.ready .carouselButton:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.carousel.ready .carouselButton:focus-visible {
-  border-color: var(--accent-color);
-  color: var(--accent-color);
-  outline: none;
-}
-
-.carousel.ready .carouselButton:hover:not(:disabled) {
-  border-color: var(--accent-color);
-  color: var(--accent-color);
-}
-
-.carousel.ready .carouselCount {
-  position: absolute;
-  bottom: 0.75rem;
-  left: 0.75rem;
-  display: block;
-  padding: 0.25rem 0.625rem;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  letter-spacing: 0.08em;
-  background-color: rgba(22, 24, 29, 0.78);
-  border: 1px solid var(--line-color);
-  color: var(--muted-text-color);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .carouselTrack {
-    scroll-behavior: smooth;
-  }
-}
-
 @media (max-width: 768px) {
   .projectCard {
     flex-direction: column;
-  }
-
-  .carousel {
-    flex: none;
-    border-right: none;
-    border-bottom: 1px solid var(--line-color);
   }
 
   .cardBody {
